@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Disc3, Play, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Layers, SlidersHorizontal } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
 import { FEATURED_HANDLES, MOCK_PRESETS } from '../../lib/mock';
@@ -13,8 +13,6 @@ interface LandingProps {
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
 
-const WAVE_BARS = [14, 24, 18, 32, 22, 36, 26, 16, 30, 38, 24, 18, 28, 34, 20, 14, 26, 32, 22, 16];
-
 export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('arewageek');
@@ -23,38 +21,12 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
 
   useGSAP(
     () => {
-      gsap.from('.dk-in', {
-        y: 18,
+      gsap.from('.ed-in', {
+        y: 16,
         autoAlpha: 0,
-        duration: 0.52,
+        duration: 0.54,
         stagger: 0.06,
         ease: MOTION.easeOut,
-      });
-
-      gsap.to('.dk-reel', {
-        rotation: 360,
-        duration: 7.5,
-        repeat: -1,
-        ease: 'none',
-        transformOrigin: '50% 50%',
-      });
-
-      gsap.to('.dk-led', {
-        opacity: 0.3,
-        duration: 1.1,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-      });
-
-      gsap.to('.dk-wave', {
-        scaleY: 0.35,
-        duration: 0.75,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: { each: 0.055, from: 'center' },
-        transformOrigin: 'center center',
       });
     },
     { scope: scopeRef },
@@ -66,7 +38,7 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
     e.preventDefault();
     const raw = input.trim().replace(/^@/, '');
     if (!raw) {
-      setError('Type a GitHub username first.');
+      setError('Enter a GitHub username first.');
       return;
     }
     if (!HANDLE_REGEX.test(raw)) {
@@ -82,8 +54,8 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
 
   return (
     <MobileShell
-      bg="#111317"
-      footerHint="Recap Field Recorder · Simulated GitHub Data"
+      bg="#FAF8F4"
+      footerHint="Recap · 2026 Annual Edition (Simulation Mode)"
     >
       {() => (
         <div
@@ -91,18 +63,17 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
           style={{
             position: 'absolute',
             inset: 0,
-            padding: '22px 22px 24px',
+            padding: '24px 24px 26px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            color: '#F4F1EA',
-            background:
-              'radial-gradient(120% 55% at 50% 0%, rgba(255, 77, 0, 0.12) 0%, rgba(17, 19, 23, 0) 65%), #111317',
+            backgroundColor: '#FAF8F4',
+            color: '#16231D',
           }}
         >
-          {/* Hardware Masthead */}
+          {/* Quiet Editorial Header */}
           <header
-            className="dk-in"
+            className="ed-in"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -111,24 +82,30 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
-                className="dk-led"
                 style={{
-                  width: 8,
-                  height: 8,
+                  width: 9,
+                  height: 9,
                   borderRadius: 99,
-                  backgroundColor: '#FF4D00',
-                  boxShadow: '0 0 10px rgba(255, 77, 0, 0.75)',
+                  backgroundColor: '#1E6B4B',
                 }}
               />
               <span
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
+                  fontWeight: 800,
+                  fontSize: 15,
+                  letterSpacing: '-0.02em',
                 }}
               >
-                RECAP // 26
+                Recap
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 10.5,
+                  color: '#6C7A73',
+                }}
+              >
+                2026
               </span>
             </div>
 
@@ -138,21 +115,16 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 5,
                 padding: '5px 10px',
                 borderRadius: 99,
                 border: showPresets
-                  ? '1px solid #C8F135'
-                  : '1px solid rgba(244, 241, 234, 0.16)',
-                backgroundColor: showPresets
-                  ? 'rgba(200, 241, 53, 0.12)'
-                  : 'rgba(255, 255, 255, 0.03)',
-                color: showPresets ? '#C8F135' : 'rgba(244, 241, 234, 0.78)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10,
+                  ? '1px solid #1E6B4B'
+                  : '1px solid rgba(22, 35, 29, 0.14)',
+                backgroundColor: showPresets ? '#E8F0EB' : '#FFFFFF',
+                color: showPresets ? '#1E6B4B' : '#43524B',
+                fontSize: 11,
                 fontWeight: 600,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
               }}
             >
               <SlidersHorizontal size={11} />
@@ -160,148 +132,69 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
             </button>
           </header>
 
-          {/* Interactive Tape Deck Cassette Visual */}
+          {/* Floating Seamless 2022 Editorial Hero Illustration */}
           <div
-            className="dk-in"
+            className="ed-in"
             style={{
-              borderRadius: 20,
-              backgroundColor: '#181B22',
-              border: '1px solid rgba(255, 255, 255, 0.09)',
-              padding: 16,
               display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: '4px 0',
             }}
           >
-            {/* Cassette Sticker Header */}
-            <div
+            <img
+              src="/illustrations/hero.png"
+              alt="Open developer journal with green commit leaves and a warm coffee cup"
+              width={830}
+              height={627}
+              fetchPriority="high"
               style={{
-                borderRadius: 12,
-                backgroundColor: '#F4F1EA',
-                color: '#121316',
-                padding: '10px 12px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
+                width: 248,
+                height: 'auto',
+                display: 'block',
+                userSelect: 'none',
               }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 9.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  color: '#646873',
-                }}
-              >
-                <span>SIDE A · ANNUAL TAPE</span>
-                <span style={{ color: '#FF4D00' }}>C-365</span>
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  fontSize: 18,
-                  letterSpacing: '-0.02em',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                @{cleanHandle}
-              </div>
-            </div>
-
-            {/* Dual-Reel Window */}
-            <div
-              style={{
-                height: 92,
-                borderRadius: 12,
-                backgroundColor: '#0D0E12',
-                border: '1px solid rgba(255, 255, 255, 0.07)',
-                padding: '0 20px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-              }}
-            >
-              {/* Left Spool */}
-              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-                <g className="dk-reel">
-                  <circle cx="26" cy="26" r="23" fill="none" stroke="rgba(244,241,234,0.2)" strokeWidth="2" />
-                  <circle cx="26" cy="26" r="14" fill="none" stroke="#F4F1EA" strokeWidth="1.5" strokeDasharray="6 4" />
-                  <circle cx="26" cy="26" r="5" fill="#FF4D00" />
-                </g>
-              </svg>
-
-              {/* Magnetic Waveform Window */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 3,
-                  height: 44,
-                }}
-              >
-                {WAVE_BARS.map((h, i) => (
-                  <span
-                    key={i}
-                    className="dk-wave"
-                    style={{
-                      width: 2.5,
-                      height: h,
-                      borderRadius: 99,
-                      backgroundColor: i % 5 === 0 ? '#FF4D00' : 'rgba(244, 241, 234, 0.42)',
-                    }}
-                  />
-                ))}
-              </div>
-
-              {/* Right Spool */}
-              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-                <g className="dk-reel">
-                  <circle cx="26" cy="26" r="23" fill="none" stroke="rgba(244,241,234,0.2)" strokeWidth="2" />
-                  <circle cx="26" cy="26" r="14" fill="none" stroke="#F4F1EA" strokeWidth="1.5" strokeDasharray="6 4" />
-                  <circle cx="26" cy="26" r="5" fill="#C8F135" />
-                </g>
-              </svg>
-            </div>
+            />
           </div>
 
-          {/* Headline + Input Form */}
-          <div className="dk-in" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div>
+          {/* Human Editorial Copy + Clean Input */}
+          <div className="ed-in" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <h1
                 style={{
                   margin: 0,
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  fontSize: 34,
-                  lineHeight: 1.05,
+                  fontWeight: 800,
+                  fontSize: 32,
+                  lineHeight: 1.08,
                   letterSpacing: '-0.035em',
+                  color: '#16231D',
                 }}
               >
-                Replay your year
+                Your year in code,
                 <br />
-                <span style={{ color: 'rgba(244, 241, 234, 0.54)' }}>in code.</span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontStyle: 'italic',
+                    fontWeight: 400,
+                    fontSize: 35,
+                    color: '#1E6B4B',
+                  }}
+                >
+                  told calmly.
+                </span>
               </h1>
               <p
                 style={{
-                  margin: '8px 0 0',
-                  fontSize: 13.5,
-                  lineHeight: '20px',
-                  color: 'rgba(244, 241, 234, 0.65)',
+                  margin: '0 auto',
+                  fontSize: 14,
+                  lineHeight: '21px',
+                  color: '#43524B',
+                  maxWidth: 300,
                 }}
               >
-                Commits, streaks, peak months, stars, and stack — turned into a story
-                and 5 collectible cards.
+                Type a GitHub username to walk through your 2026 commits, streaks,
+                and stack, then save your card.
               </p>
             </div>
 
@@ -316,19 +209,20 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                   alignItems: 'center',
                   gap: 6,
                   height: 50,
-                  padding: '0 14px',
+                  padding: '0 15px',
                   borderRadius: 14,
-                  backgroundColor: '#181B22',
+                  backgroundColor: '#FFFFFF',
                   border: error
-                    ? '1.5px solid #FF4D00'
-                    : '1px solid rgba(255, 255, 255, 0.14)',
+                    ? '1.5px solid #D95D39'
+                    : '1.5px solid rgba(22, 35, 29, 0.16)',
+                  boxShadow: '0 2px 10px rgba(22, 35, 29, 0.04)',
                 }}
               >
                 <span
                   style={{
                     fontFamily: 'var(--font-mono)',
                     fontSize: 14,
-                    color: 'rgba(244, 241, 234, 0.4)',
+                    color: '#6C7A73',
                   }}
                 >
                   @
@@ -351,10 +245,9 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                     border: 'none',
                     outline: 'none',
                     background: 'transparent',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: 600,
-                    color: '#F4F1EA',
+                    color: '#16231D',
                   }}
                 />
               </label>
@@ -364,8 +257,9 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                   role="alert"
                   style={{
                     fontSize: 12,
-                    color: '#FF7A45',
-                    paddingLeft: 2,
+                    fontWeight: 500,
+                    color: '#D95D39',
+                    paddingLeft: 4,
                   }}
                 >
                   {error}
@@ -377,58 +271,57 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                   type="submit"
                   style={{
                     flex: 1,
-                    height: 50,
+                    height: 48,
                     borderRadius: 14,
                     border: 'none',
-                    backgroundColor: '#FF4D00',
-                    color: '#FFFFFF',
-                    fontFamily: 'var(--font-display)',
+                    backgroundColor: '#1E6B4B',
+                    color: '#FAF8F4',
                     fontWeight: 700,
                     fontSize: 15,
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 8,
+                    boxShadow: '0 6px 18px rgba(30, 107, 75, 0.22)',
                   }}
                 >
-                  <Play size={15} fill="currentColor" />
-                  <span>Play 2026</span>
+                  <span>Open my 2026</span>
+                  <ArrowRight size={16} />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onLaunch(cleanHandle, 'summary')}
-                  title="Jump straight to summary cards"
+                  title="Skip directly to summary cards"
                   style={{
-                    height: 50,
+                    height: 48,
                     padding: '0 14px',
                     borderRadius: 14,
-                    border: '1px solid rgba(244, 241, 234, 0.16)',
-                    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-                    color: '#F4F1EA',
-                    fontFamily: 'var(--font-display)',
+                    border: '1.5px solid rgba(22, 35, 29, 0.16)',
+                    backgroundColor: '#FFFFFF',
+                    color: '#16231D',
                     fontWeight: 600,
-                    fontSize: 13,
+                    fontSize: 13.5,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <Disc3 size={15} />
+                  <Layers size={15} />
                   <span>Cards</span>
                 </button>
               </div>
             </form>
           </div>
 
-          {/* Preset Drawer (Collapsible so viewport stays clean) */}
+          {/* Preset Drawer or Quick Examples */}
           {showPresets ? (
             <div
               style={{
                 borderRadius: 14,
-                backgroundColor: '#181B22',
-                border: '1px solid rgba(200, 241, 53, 0.3)',
+                backgroundColor: '#E8F0EB',
+                border: '1px solid rgba(30, 107, 75, 0.2)',
                 padding: 12,
                 display: 'flex',
                 flexDirection: 'column',
@@ -437,14 +330,14 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
             >
               <div
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 9.5,
-                  letterSpacing: '0.1em',
-                  color: '#C8F135',
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  color: '#1E6B4B',
                   textTransform: 'uppercase',
                 }}
               >
-                TEST DATA PRESET
+                Choose simulation preset
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {MOCK_PRESETS.map((item) => {
@@ -458,14 +351,14 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                         setShowPresets(false);
                       }}
                       style={{
-                        padding: '5px 9px',
+                        padding: '5px 10px',
                         borderRadius: 8,
                         border: active
-                          ? '1px solid #C8F135'
-                          : '1px solid rgba(255,255,255,0.12)',
-                        backgroundColor: active ? '#C8F135' : 'transparent',
-                        color: active ? '#111317' : '#F4F1EA',
-                        fontSize: 11,
+                          ? '1px solid #1E6B4B'
+                          : '1px solid rgba(22, 35, 29, 0.14)',
+                        backgroundColor: active ? '#1E6B4B' : '#FAF8F4',
+                        color: active ? '#FAF8F4' : '#16231D',
+                        fontSize: 11.5,
                         fontWeight: 600,
                       }}
                     >
@@ -476,11 +369,10 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
               </div>
             </div>
           ) : (
-            /* Quick-Load Handles */
             <div
-              className="dk-in"
+              className="ed-in"
               style={{
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderTop: '1px solid rgba(22, 35, 29, 0.1)',
                 paddingTop: 14,
                 display: 'flex',
                 flexDirection: 'column',
@@ -491,37 +383,31 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'center',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
-                  color: 'rgba(244, 241, 234, 0.45)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: '#6C7A73',
                 }}
               >
-                <span>QUICK LOAD</span>
-                <span>NO SIGN-IN REQUIRED</span>
+                <span>Try a profile</span>
+                <span>No sign-in needed</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {FEATURED_HANDLES.map((item) => (
                   <button
                     key={item.username}
                     type="button"
                     onClick={() => onLaunch(item.username)}
                     style={{
-                      padding: '8px 10px',
-                      borderRadius: 10,
-                      border: '1px solid rgba(255, 255, 255, 0.09)',
-                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 11.5,
+                      padding: '6px 11px',
+                      borderRadius: 99,
+                      border: '1px solid rgba(22, 35, 29, 0.14)',
+                      backgroundColor: '#FFFFFF',
+                      fontSize: 12,
                       fontWeight: 600,
+                      color: '#16231D',
                     }}
                   >
-                    <span>@{item.username}</span>
-                    <ArrowRight size={12} style={{ opacity: 0.45 }} />
+                    @{item.username}
                   </button>
                 ))}
               </div>
