@@ -11,15 +11,7 @@ export function IntroSlide() {
   useGSAP(
     () => {
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
-
-      tl.from(
-        '.in-avatar',
-        { y: -36, scale: 0.9, autoAlpha: 0, duration: 0.6, ease: MOTION.easeSnap },
-        0.08,
-      )
-        .from('.in-text', { y: 22, autoAlpha: 0, duration: 0.5, stagger: 0.1 }, 0.28)
-        .from('.in-meta', { y: 14, autoAlpha: 0, duration: 0.45 }, 0.65);
-
+      tl.from('.in-el', { y: 18, autoAlpha: 0, duration: 0.5, stagger: 0.09 }, 0.08);
       tlRef.current = tl;
     },
     { scope: scopeRef },
@@ -46,28 +38,27 @@ export function IntroSlide() {
         justifyContent: 'space-between',
       }}
     >
-      {/* Subject Badge Card */}
+      {/* Subject Profile Card */}
       <div
-        className="in-avatar"
+        className="in-el"
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: 14,
           padding: 14,
-          borderRadius: 18,
-          backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(18, 19, 22, 0.1)',
-          boxShadow: '0 10px 30px rgba(18, 19, 22, 0.06)',
+          borderRadius: 16,
+          backgroundColor: '#FAF8F4',
+          border: '1px solid rgba(22, 35, 29, 0.1)',
         }}
       >
         <div
           style={{
-            width: 68,
-            height: 68,
+            width: 62,
+            height: 62,
             borderRadius: 14,
             overflow: 'hidden',
             flexShrink: 0,
-            backgroundColor: '#121316',
+            backgroundColor: '#16231D',
           }}
         >
           {data.avatarUrl ? (
@@ -84,103 +75,93 @@ export function IntroSlide() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontFamily: 'var(--font-display)',
-                fontWeight: 700,
-                fontSize: 24,
-                color: '#F4F1EA',
+                fontWeight: 800,
+                fontSize: 22,
+                color: '#FAF8F4',
               }}
             >
               {data.initials}
             </div>
           )}
         </div>
+
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 10,
-              letterSpacing: '0.1em',
-              color: accent,
-              fontWeight: 600,
-            }}
-          >
-            SUBJECT // {data.year}
+          <div style={{ fontSize: 11, fontWeight: 700, color: accent }}>
+            {data.year} Edition
           </div>
           <AutoFit
             text={`@${data.username}`}
             max={16}
             min={10}
-            width={212}
+            width={218}
             lineHeight={1.25}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 700, marginTop: 2 }}
+            style={{ fontWeight: 700, marginTop: 2 }}
           />
-          <div style={{ fontSize: 12, color: '#646873', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: '#43524B', marginTop: 2 }}>
             {data.activeDays} active days logged
           </div>
         </div>
       </div>
 
       {/* Main Greeting */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div
-          className="in-text"
+          className="in-el"
           style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 700,
+            fontFamily: 'var(--font-serif)',
+            fontStyle: 'italic',
             fontSize: 44,
             lineHeight: '46px',
-            letterSpacing: '-0.04em',
-            color: '#646873',
+            color: accent,
           }}
         >
           Hey,
         </div>
-        <div className="in-text" style={{ marginTop: -8 }}>
+        <div className="in-el" style={{ marginTop: -4 }}>
           <AutoFit
             text={`${data.firstName}.`}
-            max={56}
+            max={54}
             min={26}
             width={342}
-            lineHeight={1.0}
+            lineHeight={1.04}
             style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: '-0.04em',
               color: ink,
             }}
           />
         </div>
-        <div
-          className="in-text"
+        <p
+          className="in-el"
           style={{
-            fontSize: 18,
-            lineHeight: '26px',
-            color: '#3A3D45',
+            margin: '8px 0 0',
+            fontSize: 17,
+            lineHeight: '25px',
+            color: '#43524B',
             maxWidth: 310,
-            marginTop: 6,
           }}
         >
           {data.totalCommits > 0
-            ? 'You pushed a serious amount of code this year. Let’s walk through your highlights.'
+            ? 'You shipped a lot of thoughtful work this year. Let’s walk through the highlights.'
             : `A quiet ${data.year} on GitHub so far — let’s take a quick look anyway.`}
-        </div>
+        </p>
       </div>
 
-      {/* Footer Strip */}
+      {/* Quiet Footer */}
       <div
-        className="in-meta"
+        className="in-el"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          borderTop: '1px solid rgba(18, 19, 22, 0.14)',
-          paddingTop: 12,
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10.5,
-          color: '#646873',
+          borderTop: '1px solid rgba(22, 35, 29, 0.12)',
+          paddingTop: 14,
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#43524B',
         }}
       >
-        <span>{data.rank.toUpperCase()}</span>
-        <span>{data.power.toUpperCase()}</span>
+        <span>{data.rank} of devs</span>
+        <span>{data.power}</span>
       </div>
     </div>
   );

@@ -21,7 +21,7 @@ export function MonthSlide() {
       gsap.set(bars, { scaleY: 0.12, transformOrigin: 'bottom center' });
 
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
-      tl.from('.mo-enter', { y: 18, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, 0.06)
+      tl.from('.mo-el', { y: 16, autoAlpha: 0, duration: 0.48, stagger: 0.07 }, 0.06)
         .to(
           bars,
           {
@@ -30,9 +30,8 @@ export function MonthSlide() {
             stagger: 0.04,
             ease: MOTION.easeOut,
           },
-          1.45,
-        )
-        .from('.mo-winner', { y: 18, autoAlpha: 0, duration: 0.5 }, 1.7);
+          1.35,
+        );
 
       tlRef.current = tl;
     },
@@ -58,60 +57,55 @@ export function MonthSlide() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background:
-          'radial-gradient(120% 50% at 50% 85%, rgba(16, 185, 129, 0.14) 0%, transparent 65%), #131614',
       }}
     >
-      <div className="mo-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div
+      <div className="mo-el" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          03 // PEAK SEASON
-        </div>
-
+          03 · PEAK MONTH
+        </span>
         <PhraseRoller
-          phrases={['Every year has a high-water mark.', 'Your biggest month was:']}
+          phrases={['Every year has a breakout season.', 'Your busiest month was:']}
           finalText={
             hasActivity
-              ? `${data.bestMonth.commits.toLocaleString('en-US')} commits across ${data.bestMonth.daysInMonth} days.`
+              ? `${data.bestMonth.commits.toLocaleString('en-US')} commits in ${data.bestMonth.daysInMonth} days.`
               : `No peak month in ${data.year} yet.`
           }
           paused={paused}
           color={ink}
-          revealAt={1.55}
-          height={48}
+          revealAt={1.45}
+          height={52}
         />
 
-        <div className="mo-winner" style={{ marginTop: 4 }}>
+        <div style={{ marginTop: 4 }}>
           <AutoFit
             text={hasActivity ? data.bestMonth.name : 'Up next'}
-            max={60}
+            max={56}
             min={30}
             width={342}
-            lineHeight={1.0}
+            lineHeight={1.04}
             style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: '-0.04em',
-              color: accent,
+              color: ink,
             }}
           />
         </div>
       </div>
 
-      {/* 12-Month Equalizer Skyline */}
+      {/* Clean Editorial Bar Chart Card */}
       <div
-        className="mo-enter"
+        className="mo-el"
         style={{
           borderRadius: 18,
-          backgroundColor: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.09)',
+          backgroundColor: '#FAF8F4',
+          border: '1px solid rgba(22, 35, 29, 0.1)',
           padding: '22px 16px 14px',
           display: 'flex',
           flexDirection: 'column',
@@ -125,7 +119,7 @@ export function MonthSlide() {
             gridTemplateColumns: 'repeat(12, 1fr)',
             gap: 6,
             alignItems: 'end',
-            borderBottom: '1px solid rgba(244, 241, 234, 0.16)',
+            borderBottom: '1.5px solid rgba(22, 35, 29, 0.16)',
             paddingBottom: 6,
           }}
         >
@@ -138,8 +132,9 @@ export function MonthSlide() {
                 className="mo-bar"
                 style={{
                   height: `${pct}%`,
-                  borderRadius: '4px 4px 1px 1px',
-                  backgroundColor: isPeak ? accent : 'rgba(244, 241, 234, 0.25)',
+                  borderRadius: '5px 5px 1px 1px',
+                  backgroundColor: isPeak ? accent : '#1E6B4B',
+                  opacity: isPeak ? 1 : val > 0 ? 0.34 : 0.12,
                 }}
               />
             );
@@ -160,7 +155,7 @@ export function MonthSlide() {
             <span
               key={idx}
               style={{
-                color: hasActivity && idx === peakIdx ? accent : 'rgba(244, 241, 234, 0.5)',
+                color: hasActivity && idx === peakIdx ? accent : '#6C7A73',
                 fontWeight: hasActivity && idx === peakIdx ? 700 : 500,
               }}
             >

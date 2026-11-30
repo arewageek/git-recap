@@ -155,7 +155,7 @@ export function StoryEngine({
 
         tl.to(curtain, {
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 0.3,
+          duration: 0.28,
           ease: MOTION.easeInOut,
         })
           .call(() => {
@@ -318,7 +318,7 @@ export function StoryEngine({
       bg: current.bg,
       ink: current.ink,
       accent: current.accent,
-      nextBg: nextSlide?.bg ?? '#111317',
+      nextBg: nextSlide?.bg ?? '#FAF8F4',
       next,
       back,
       goTo,
@@ -352,9 +352,6 @@ export function StoryEngine({
         inset: 0,
         height: '100dvh',
         backgroundColor: layout.desktop ? 'var(--desk)' : current.bg,
-        backgroundImage: layout.desktop
-          ? 'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.055), transparent 60%)'
-          : undefined,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -377,14 +374,15 @@ export function StoryEngine({
               width: 42,
               height: 42,
               borderRadius: 99,
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              background: 'rgba(17, 19, 23, 0.85)',
-              color: '#F4F1EA',
+              border: '1px solid rgba(22, 35, 29, 0.16)',
+              background: '#FAF8F4',
+              color: '#16231D',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: canGoBack ? 0.92 : 0.22,
+              opacity: canGoBack ? 0.95 : 0.25,
               cursor: canGoBack ? 'pointer' : 'default',
+              boxShadow: '0 4px 14px rgba(22, 35, 29, 0.08)',
             }}
           >
             <ArrowLeft size={17} />
@@ -403,14 +401,15 @@ export function StoryEngine({
               width: 42,
               height: 42,
               borderRadius: 99,
-              border: '1px solid rgba(255, 255, 255, 0.16)',
-              background: 'rgba(17, 19, 23, 0.85)',
-              color: '#F4F1EA',
+              border: '1px solid rgba(22, 35, 29, 0.16)',
+              background: '#FAF8F4',
+              color: '#16231D',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              opacity: canGoNext ? 0.92 : 0.22,
+              opacity: canGoNext ? 0.95 : 0.25,
               cursor: canGoNext ? 'pointer' : 'default',
+              boxShadow: '0 4px 14px rgba(22, 35, 29, 0.08)',
             }}
           >
             <ArrowRight size={17} />
@@ -468,9 +467,9 @@ export function StoryEngine({
           height: layout.frameH,
           overflow: 'hidden',
           backgroundColor: current.bg,
-          borderRadius: layout.desktop ? 34 * layout.scale : 0,
+          borderRadius: layout.desktop ? 32 * layout.scale : 0,
           boxShadow: layout.desktop
-            ? '0 32px 100px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12)'
+            ? '0 24px 70px rgba(22, 35, 29, 0.14), 0 0 0 1px rgba(22, 35, 29, 0.09)'
             : 'none',
           touchAction: 'pan-y',
           userSelect: 'none',
@@ -520,7 +519,7 @@ export function StoryEngine({
                   left: 0,
                   top: 0,
                   width: '100%',
-                  padding: '16px 18px 0',
+                  padding: '16px 20px 0',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
@@ -541,8 +540,8 @@ export function StoryEngine({
                           idx < activeBarIdx
                             ? current.ink
                             : current.dark
-                              ? 'rgba(244, 241, 234, 0.2)'
-                              : 'rgba(18, 19, 22, 0.18)',
+                              ? 'rgba(250, 248, 244, 0.24)'
+                              : 'rgba(22, 35, 29, 0.16)',
                       }}
                     >
                       {idx === activeBarIdx && (
@@ -574,17 +573,15 @@ export function StoryEngine({
                         display: 'flex',
                         alignItems: 'center',
                         gap: 7,
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: 600,
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
+                        letterSpacing: '0.02em',
                       }}
                     >
                       <span
                         style={{
-                          width: 6,
-                          height: 6,
+                          width: 7,
+                          height: 7,
                           borderRadius: 99,
                           backgroundColor: current.accent,
                           display: 'inline-block',
@@ -603,15 +600,14 @@ export function StoryEngine({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 5,
-                          padding: '5px 9px',
+                          padding: '5px 10px',
                           borderRadius: 99,
-                          border: `1px solid ${current.dark ? 'rgba(244,241,234,0.2)' : 'rgba(18,19,22,0.22)'}`,
-                          background: 'transparent',
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 9.5,
+                          border: `1px solid ${current.dark ? 'rgba(250,248,244,0.22)' : 'rgba(22,35,29,0.16)'}`,
+                          background: current.dark
+                            ? 'rgba(250,248,244,0.06)'
+                            : 'rgba(255,255,255,0.65)',
+                          fontSize: 10.5,
                           fontWeight: 600,
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
                         }}
                       >
                         {soundIdx === 0 ? (
@@ -626,13 +622,15 @@ export function StoryEngine({
                         type="button"
                         data-no-nav="true"
                         onClick={onExit}
-                        aria-label="Back to tape deck"
+                        aria-label="Close recap"
                         style={{
-                          width: 26,
-                          height: 26,
+                          width: 28,
+                          height: 28,
                           borderRadius: 99,
-                          border: `1px solid ${current.dark ? 'rgba(244,241,234,0.2)' : 'rgba(18,19,22,0.22)'}`,
-                          background: 'transparent',
+                          border: `1px solid ${current.dark ? 'rgba(250,248,244,0.22)' : 'rgba(22,35,29,0.16)'}`,
+                          background: current.dark
+                            ? 'rgba(250,248,244,0.06)'
+                            : 'rgba(255,255,255,0.65)',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -658,13 +656,12 @@ export function StoryEngine({
             transform: 'translateX(-50%)',
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: 'rgba(244, 241, 234, 0.42)',
+            letterSpacing: '0.06em',
+            color: 'rgba(22, 35, 29, 0.48)',
             whiteSpace: 'nowrap',
           }}
         >
-          {isPaused ? 'Paused · Release or press Space' : '← / → to step · Hold or Space to pause · Esc to eject'}
+          {isPaused ? 'Paused · Release or press Space' : '← / → to step · Hold or Space to pause · Esc to close'}
         </div>
       )}
     </div>

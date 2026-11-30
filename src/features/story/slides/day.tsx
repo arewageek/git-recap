@@ -22,12 +22,12 @@ export function DaySlide() {
       const rows = gsap.utils.toArray<HTMLElement>('.day-row');
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.day-enter', { y: 16, autoAlpha: 0, duration: 0.45, stagger: 0.06 }, 0.06)
-        .from(rows, { x: -18, autoAlpha: 0, duration: 0.36, stagger: 0.04 }, 0.22);
+      tl.from('.day-el', { y: 16, autoAlpha: 0, duration: 0.45, stagger: 0.06 }, 0.06)
+        .from(rows, { y: 12, autoAlpha: 0, duration: 0.36, stagger: 0.04 }, 0.2);
 
       const totalSteps = hasActivity ? ORDER.length + winnerRow : ORDER.length;
       for (let step = 0; step <= totalSteps; step += 1) {
-        const at = 1.55 + step * 0.09;
+        const at = 1.45 + step * 0.085;
         if (step < totalSteps) {
           tl.call(() => setActiveRow(step % ORDER.length), [], at);
         } else if (hasActivity) {
@@ -68,38 +68,35 @@ export function DaySlide() {
         justifyContent: 'space-between',
       }}
     >
-      <div className="day-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div
+      <div className="day-el" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          04 // WEEKLY RHYTHM
-        </div>
-
+          04 · WEEKLY RHYTHM
+        </span>
         <PhraseRoller
-          phrases={['Scanning your weekly cadence...', 'Your strongest shipping day:']}
+          phrases={['Every developer has a favorite day.', 'Your strongest day to ship:']}
           finalText={
             hasActivity
               ? `${data.bestDay.commits.toLocaleString('en-US')} commits landed on ${data.bestDay.name}s.`
-              : `No weekly peak recorded yet.`
+              : `No favorite weekday recorded yet.`
           }
           paused={paused}
           color={ink}
-          revealAt={1.55}
-          height={48}
+          revealAt={1.45}
+          height={52}
         />
       </div>
 
-      {/* 7-Day Tactile Selector List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
         {ORDER.map((weekdayIdx, rowIdx) => {
           const commits = data.weekday[weekdayIdx] ?? 0;
-          const pct = hasActivity ? Math.max(6, (commits / maxDay) * 100) : 6;
+          const pct = hasActivity ? Math.max(8, (commits / maxDay) * 100) : 8;
           const isLit = rowIdx === activeRow;
           const isWinner = locked && rowIdx === winnerRow;
 
@@ -111,29 +108,21 @@ export function DaySlide() {
                 padding: '10px 14px',
                 borderRadius: 12,
                 backgroundColor: isWinner
-                  ? '#121316'
+                  ? '#1E6B4B'
                   : isLit
-                    ? 'rgba(18, 19, 22, 0.1)'
-                    : 'rgba(255, 255, 255, 0.55)',
-                color: isWinner ? '#F4F1EA' : ink,
+                    ? '#FAF8F4'
+                    : 'rgba(250, 248, 244, 0.72)',
+                color: isWinner ? '#FAF8F4' : ink,
                 border: isWinner
-                  ? `1.5px solid ${accent}`
-                  : '1px solid rgba(18, 19, 22, 0.09)',
+                  ? '1.5px solid #1E6B4B'
+                  : '1px solid rgba(22, 35, 29, 0.09)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
                 transition: 'background-color 140ms ease, color 140ms ease',
               }}
             >
-              <span
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  fontSize: 17,
-                  width: 106,
-                  flexShrink: 0,
-                }}
-              >
+              <span style={{ fontWeight: 700, fontSize: 15, width: 102, flexShrink: 0 }}>
                 {WEEKDAYS[weekdayIdx]}
               </span>
 
@@ -143,8 +132,8 @@ export function DaySlide() {
                   height: 6,
                   borderRadius: 99,
                   backgroundColor: isWinner
-                    ? 'rgba(244, 241, 234, 0.16)'
-                    : 'rgba(18, 19, 22, 0.1)',
+                    ? 'rgba(250, 248, 244, 0.22)'
+                    : 'rgba(22, 35, 29, 0.1)',
                   overflow: 'hidden',
                 }}
               >
@@ -153,7 +142,7 @@ export function DaySlide() {
                     height: '100%',
                     width: `${pct}%`,
                     borderRadius: 99,
-                    backgroundColor: isWinner ? accent : ink,
+                    backgroundColor: isWinner ? '#F5EBD6' : accent,
                     opacity: isWinner ? 1 : 0.45,
                   }}
                 />
@@ -167,7 +156,7 @@ export function DaySlide() {
                   fontWeight: 600,
                   width: 38,
                   textAlign: 'right',
-                  color: isWinner ? '#C8F135' : '#646873',
+                  color: isWinner ? '#F5EBD6' : '#6C7A73',
                 }}
               >
                 {commits}
@@ -178,17 +167,17 @@ export function DaySlide() {
       </div>
 
       <div
-        className="day-enter"
+        className="day-el"
         style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10.5,
-          color: '#646873',
           display: 'flex',
           justifyContent: 'space-between',
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#43524B',
         }}
       >
-        <span>MON → SUN DISTRIBUTION</span>
-        <span>{hasActivity ? data.bestDay.name.toUpperCase() : '—'}</span>
+        <span>Monday to Sunday</span>
+        <span style={{ color: accent }}>{hasActivity ? data.bestDay.name : '—'}</span>
       </div>
     </div>
   );

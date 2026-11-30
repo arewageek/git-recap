@@ -15,8 +15,8 @@ export function PhraseRoller({
   finalText,
   paused,
   color,
-  revealAt = 1.9,
-  height = 54,
+  revealAt = 1.5,
+  height = 52,
 }: PhraseRollerProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -40,10 +40,10 @@ export function PhraseRoller({
             {
               autoAlpha: 0,
               yPercent: -100,
-              duration: 0.3,
+              duration: 0.28,
               ease: MOTION.easeInOut,
             },
-            startAt + Math.max(0.55, stepWindow - 0.28),
+            startAt + Math.max(0.5, stepWindow - 0.25),
           );
         }
       });
@@ -82,12 +82,11 @@ export function PhraseRoller({
           style={{
             position: 'absolute',
             inset: 0,
-            fontFamily: 'var(--font-sans)',
-            fontWeight: idx === lines.length - 1 ? 600 : 500,
-            fontSize: 18,
-            lineHeight: '24px',
-            letterSpacing: '-0.015em',
-            opacity: idx === lines.length - 1 ? 0.92 : 0.78,
+            fontFamily: 'var(--font-serif)',
+            fontStyle: idx === lines.length - 1 ? 'italic' : 'normal',
+            fontSize: 22,
+            lineHeight: '26px',
+            opacity: idx === lines.length - 1 ? 0.95 : 0.78,
           }}
         >
           {line}

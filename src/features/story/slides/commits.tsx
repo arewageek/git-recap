@@ -18,12 +18,12 @@ export function CommitsSlide() {
       const counter = { val: 0 };
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.cm-enter', { y: 18, autoAlpha: 0, duration: 0.48, stagger: 0.08 }, 0.08)
+      tl.from('.cm-el', { y: 18, autoAlpha: 0, duration: 0.48, stagger: 0.08 }, 0.06)
         .to(
           counter,
           {
             val: total,
-            duration: 1.55,
+            duration: 1.5,
             ease: 'expo.out',
             snap: { val: 1 },
             onUpdate: () => {
@@ -32,7 +32,7 @@ export function CommitsSlide() {
               }
             },
           },
-          1.55,
+          0.55,
         );
 
       tlRef.current = tl;
@@ -61,72 +61,68 @@ export function CommitsSlide() {
         justifyContent: 'space-between',
       }}
     >
-      <div className="cm-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div
+      <div className="cm-el" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.12em',
-            color: accent,
+            color: '#F5EBD6',
           }}
         >
-          02 // TOTAL OUTPUT
-        </div>
-
+          02 · TOTAL COMMITS
+        </span>
         <PhraseRoller
-          phrases={['Every fix, feature, and merge.', 'Here is your total output:']}
+          phrases={['Small pushes turn into big years.', 'All of them, counted:']}
           finalText={
             total === 0
-              ? 'A clean slate ready for your first push.'
-              : `Averaging ${data.commitsPerDay} ${data.commitsPerDay === 1 ? 'commit' : 'commits'} per day.`
+              ? 'A clean canvas waiting for your first commit.'
+              : `About ${data.commitsPerDay} ${data.commitsPerDay === 1 ? 'commit' : 'commits'} every day.`
           }
           paused={paused}
           color={ink}
-          revealAt={1.55}
-          height={48}
+          revealAt={1.45}
+          height={52}
         />
       </div>
 
-      {/* Tactile Output Panel */}
+      {/* Main Dark-Ink Readout + Warm Heatmap */}
       <div
-        className="cm-enter"
+        className="cm-el"
         style={{
-          borderRadius: 20,
-          backgroundColor: '#FFFFFF',
-          border: '1px solid rgba(18, 19, 22, 0.1)',
           padding: '22px 18px 18px',
+          borderRadius: 18,
+          backgroundColor: 'rgba(250, 248, 244, 0.06)',
+          border: '1px solid rgba(250, 248, 244, 0.14)',
           display: 'flex',
           flexDirection: 'column',
           gap: 18,
-          boxShadow: '0 12px 32px rgba(18, 19, 22, 0.06)',
         }}
       >
         <div>
           <AutoFit
             text={total.toLocaleString('en-US')}
-            max={96}
-            min={38}
+            max={88}
+            min={36}
             width={304}
-            lineHeight={0.94}
+            lineHeight={0.95}
             style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: '-0.05em',
-              color: ink,
+              color: '#FAF8F4',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             <span ref={countRef}>0</span>
           </AutoFit>
-          <div style={{ fontSize: 14, color: '#646873', marginTop: 6 }}>
+          <div style={{ fontSize: 14, color: 'rgba(250, 248, 244, 0.68)', marginTop: 6 }}>
             contributions across {data.year}
           </div>
         </div>
 
         <Heatmap
           calendar={data.calendar}
-          color={accent}
+          color="#E8F0EB"
           width={304}
           gap={1.5}
           radius={1.1}
@@ -134,29 +130,30 @@ export function CommitsSlide() {
       </div>
 
       <div
-        className="cm-enter"
+        className="cm-el"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderTop: '1px solid rgba(18, 19, 22, 0.14)',
+          borderTop: '1px solid rgba(250, 248, 244, 0.14)',
           paddingTop: 14,
-          fontFamily: 'var(--font-mono)',
-          fontSize: 11,
+          fontSize: 12,
+          fontWeight: 600,
         }}
       >
         <span
           style={{
             padding: '4px 10px',
             borderRadius: 99,
-            backgroundColor: ink,
-            color: '#F4F1EA',
-            fontWeight: 600,
+            backgroundColor: accent,
+            color: '#FAF8F4',
           }}
         >
-          {data.rank.toUpperCase()}
+          {data.rank} of devs
         </span>
-        <span style={{ color: '#646873' }}>PEAK DAY: {data.maxCommitsInADay}</span>
+        <span style={{ color: 'rgba(250, 248, 244, 0.7)' }}>
+          Peak day: {data.maxCommitsInADay}
+        </span>
       </div>
     </div>
   );

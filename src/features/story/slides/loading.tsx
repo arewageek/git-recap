@@ -2,56 +2,53 @@ import { useRef, useState } from 'react';
 import { gsap, MOTION, useGSAP } from '../../../lib/gsap';
 import { useStage } from '../context';
 
-const STATUS_LINES = [
-  'Spooling commit history...',
-  'Scanning daily streaks...',
-  'Measuring peak months...',
-  'Weighing language ratios...',
-  'Pressing your 2026 tape...',
+const LINES = [
+  'Gathering your commits...',
+  'Tracing your best streak...',
+  'Finding your busiest month...',
+  'Pressing your 2026 story...',
 ];
 
 export function LoadingSlide() {
   const { data } = useStage();
   const scopeRef = useRef<HTMLDivElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
 
   useGSAP(
     () => {
-      gsap.to('.ld-spool', {
-        rotation: 360,
-        duration: 1.6,
-        repeat: -1,
-        ease: 'none',
-        transformOrigin: '50% 50%',
+      gsap.from('.ld-art', {
+        y: 14,
+        autoAlpha: 0,
+        duration: 0.55,
+        ease: MOTION.easeOut,
       });
 
-      gsap.to('.ld-bar', {
-        scaleY: 0.25,
-        duration: 0.42,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: { each: 0.04, from: 'center' },
-        transformOrigin: 'bottom center',
-      });
+      if (barRef.current) {
+        gsap.fromTo(
+          barRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 2.0, ease: 'power2.out', transformOrigin: 'left center' },
+        );
+      }
 
       const counter = { val: 0 };
       gsap.to(counter, {
-        val: 99,
-        duration: 2.1,
-        ease: MOTION.easeOut,
+        val: 100,
+        duration: 2.0,
+        ease: 'power2.out',
         snap: { val: 1 },
         onUpdate: () => {
           if (pctRef.current) {
-            pctRef.current.textContent = `${String(counter.val).padStart(2, '0')}%`;
+            pctRef.current.textContent = `${counter.val}%`;
           }
         },
       });
 
       const timer = window.setInterval(() => {
-        setIdx((p) => (p + 1) % STATUS_LINES.length);
-      }, 450);
+        setIdx((p) => (p + 1) % LINES.length);
+      }, 520);
 
       return () => window.clearInterval(timer);
     },
@@ -64,101 +61,93 @@ export function LoadingSlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '54px 24px 36px',
+        padding: '48px 28px 40px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        backgroundColor: '#FAF8F4',
+        color: '#16231D',
       }}
     >
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10.5,
-          letterSpacing: '0.1em',
-          color: 'rgba(244, 241, 234, 0.55)',
+          fontSize: 12,
+          fontWeight: 600,
+          color: '#6C7A73',
         }}
       >
-        <span>LOADING TAPE</span>
+        <span>Recap {data.year}</span>
         <span>@{data.username}</span>
       </div>
 
-      {/* Spinning Dual-Reel Telemetry */}
       <div
+        className="ld-art"
         style={{
-          borderRadius: 20,
-          backgroundColor: '#181B22',
-          border: '1px solid rgba(255,255,255,0.09)',
-          padding: 22,
           display: 'flex',
           flexDirection: 'column',
-          gap: 20,
+          alignItems: 'center',
+          gap: 18,
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center' }}>
-          {[0, 1].map((n) => (
-            <svg key={n} width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-              <g className="ld-spool">
-                <circle cx="36" cy="36" r="32" fill="none" stroke="rgba(244,241,234,0.16)" strokeWidth="2" />
-                <circle cx="36" cy="36" r="20" fill="none" stroke="#F4F1EA" strokeWidth="2" strokeDasharray="8 6" />
-                <circle cx="36" cy="36" r="7" fill={n === 0 ? '#FF4D00' : '#C8F135'} />
-              </g>
-            </svg>
-          ))}
-        </div>
-
-        <div
-          style={{
-            height: 44,
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            gap: 4,
-          }}
-        >
-          {Array.from({ length: 24 }, (_, i) => (
-            <span
-              key={i}
-              className="ld-bar"
-              style={{
-                width: 4,
-                height: 12 + ((i * 11) % 30),
-                borderRadius: 2,
-                backgroundColor: i % 6 === 0 ? '#FF4D00' : 'rgba(244,241,234,0.35)',
-              }}
-            />
-          ))}
-        </div>
+        <img
+          src="/illustrations/press.png"
+          alt="Stacked archival books and a printing roller with geometric stamps"
+          width={828}
+          height={740}
+          style={{ width: 236, height: 'auto', display: 'block' }}
+        />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: '#FF4D00',
-            borderTop: '1px solid rgba(255,255,255,0.12)',
-            paddingTop: 14,
+            alignItems: 'baseline',
           }}
         >
-          <span>READING {data.year}</span>
-          <span ref={pctRef} className="tabular">
-            00%
+          <span
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontStyle: 'italic',
+              fontSize: 22,
+              color: '#16231D',
+            }}
+          >
+            {LINES[idx]}
+          </span>
+          <span
+            ref={pctRef}
+            className="tabular"
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#1E6B4B',
+            }}
+          >
+            0%
           </span>
         </div>
+
         <div
           style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 600,
-            fontSize: 22,
-            lineHeight: '28px',
-            minHeight: 56,
+            height: 4,
+            borderRadius: 99,
+            backgroundColor: 'rgba(22, 35, 29, 0.1)',
+            overflow: 'hidden',
           }}
         >
-          {STATUS_LINES[idx]}
+          <div
+            ref={barRef}
+            style={{
+              width: '100%',
+              height: '100%',
+              backgroundColor: '#1E6B4B',
+            }}
+          />
         </div>
       </div>
     </div>

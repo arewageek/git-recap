@@ -17,12 +17,12 @@ export function LanguagesSlide() {
     () => {
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.lg-enter', { y: 18, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, 0.06)
-        .from('.lg-row', { x: 24, autoAlpha: 0, duration: 0.42, stagger: 0.07 }, 1.45)
+      tl.from('.lg-el', { y: 16, autoAlpha: 0, duration: 0.45, stagger: 0.07 }, 0.06)
+        .from('.lg-row', { x: 18, autoAlpha: 0, duration: 0.4, stagger: 0.07 }, 1.35)
         .from(
           '.lg-bar',
-          { scaleX: 0, transformOrigin: 'left center', duration: 0.55, stagger: 0.07 },
-          1.55,
+          { scaleX: 0, transformOrigin: 'left center', duration: 0.52, stagger: 0.07 },
+          1.45,
         );
 
       tlRef.current = tl;
@@ -53,21 +53,19 @@ export function LanguagesSlide() {
         justifyContent: 'space-between',
       }}
     >
-      <div className="lg-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div
+      <div className="lg-el" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span
           style={{
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          06 // TOP LANGUAGES
-        </div>
-
+          06 · TOP LANGUAGES
+        </span>
         <PhraseRoller
-          phrases={['Your tools of choice this year.', 'Leading your repositories:']}
+          phrases={['The languages you reached for most.', 'Leading your year:']}
           finalText={
             langs.length === 1
               ? 'One language carried the whole year.'
@@ -76,46 +74,44 @@ export function LanguagesSlide() {
           paused={paused}
           color={ink}
           revealAt={1.45}
-          height={48}
+          height={52}
         />
       </div>
 
-      {/* #1 Hero Card + #2-#5 Ranked Spectrum */}
+      {/* #1 Primary Language Card + #2-#5 Clean Spectrum */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
-          className="lg-enter"
+          className="lg-el"
           style={{
-            padding: '20px 20px',
-            borderRadius: 18,
-            backgroundColor: '#121316',
-            color: '#F4F1EA',
+            padding: 20,
+            borderRadius: 16,
+            backgroundColor: '#16231D',
+            color: '#FAF8F4',
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
-            boxShadow: '0 14px 34px rgba(18, 19, 22, 0.14)',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span
               style={{
-                fontFamily: 'var(--font-mono)',
                 fontSize: 11,
                 fontWeight: 700,
-                padding: '3px 8px',
-                borderRadius: 6,
-                backgroundColor: '#C8F135',
-                color: '#121316',
+                padding: '3px 9px',
+                borderRadius: 99,
+                backgroundColor: '#E8F0EB',
+                color: '#16231D',
               }}
             >
-              #1 MOST USED
+              #1 Language
             </span>
             <span
               className="tabular"
               style={{
                 fontFamily: 'var(--font-mono)',
                 fontSize: 13,
-                fontWeight: 700,
-                color: '#C8F135',
+                fontWeight: 600,
+                color: '#F5EBD6',
               }}
             >
               {top.percent}%
@@ -124,36 +120,31 @@ export function LanguagesSlide() {
 
           <AutoFit
             text={top.name}
-            max={40}
+            max={38}
             min={20}
             width={302}
-            lineHeight={1.05}
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-            }}
+            lineHeight={1.08}
+            style={{ fontWeight: 800, letterSpacing: '-0.03em' }}
           />
         </div>
 
         {rest.length === 0 ? (
-          <div className="lg-row" style={{ fontSize: 15, color: '#646873' }}>
+          <div className="lg-row" style={{ fontSize: 15, color: '#43524B' }}>
             Single-language focus all year. No runner-up.
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
             {rest.map((lang, idx) => (
               <div key={lang.name} className="lg-row" style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#646873' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#6C7A73' }}>
                       0{idx + 2}
                     </span>
                     <span
                       style={{
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 600,
-                        fontSize: 16,
+                        fontWeight: 700,
+                        fontSize: 15.5,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -171,7 +162,7 @@ export function LanguagesSlide() {
                   style={{
                     height: 5,
                     borderRadius: 99,
-                    backgroundColor: 'rgba(18, 19, 22, 0.1)',
+                    backgroundColor: 'rgba(22, 35, 29, 0.1)',
                     overflow: 'hidden',
                   }}
                 >
@@ -181,7 +172,7 @@ export function LanguagesSlide() {
                       height: '100%',
                       width: `${Math.max(8, lang.percent)}%`,
                       borderRadius: 99,
-                      backgroundColor: idx === 0 ? accent : ink,
+                      backgroundColor: idx === 0 ? '#D95D39' : accent,
                     }}
                   />
                 </div>
@@ -193,15 +184,15 @@ export function LanguagesSlide() {
 
       <div
         style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 10,
-          color: '#646873',
+          fontSize: 11.5,
+          fontWeight: 600,
+          color: '#6C7A73',
           display: 'flex',
           justifyContent: 'space-between',
         }}
       >
-        <span>NORMALIZED STACK</span>
-        <span>100% TOTAL</span>
+        <span>Top {langs.length} languages</span>
+        <span>100% normalized</span>
       </div>
     </div>
   );

@@ -12,11 +12,7 @@ export function YearSlide() {
     () => {
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.yr-kicker', { y: 14, autoAlpha: 0, duration: 0.42 }, 0.05)
-        .from('.yr-num', { y: 40, autoAlpha: 0, duration: 0.65 }, 0.14)
-        .from('.yr-card', { y: 24, autoAlpha: 0, duration: 0.55 }, 0.34)
-        .from('.yr-foot', { y: 16, autoAlpha: 0, duration: 0.45 }, 0.55);
-
+      tl.from('.yr-in', { y: 18, autoAlpha: 0, duration: 0.52, stagger: 0.08 }, 0.06);
       tlRef.current = tl;
     },
     { scope: scopeRef },
@@ -41,108 +37,97 @@ export function YearSlide() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background:
-          'radial-gradient(110% 50% at 50% 25%, rgba(255, 77, 0, 0.16) 0%, transparent 65%), #111317',
       }}
     >
-      <div className="yr-kicker" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className="yr-in" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span
           style={{
             fontFamily: 'var(--font-mono)',
-            fontSize: 10.5,
-            letterSpacing: '0.12em',
+            fontSize: 11,
+            fontWeight: 600,
             color: accent,
           }}
         >
-          FIELD RECORDING // SIDE A
+          ANNUAL EDITION
         </span>
-        <span style={{ fontSize: 14, color: 'rgba(244, 241, 234, 0.68)' }}>
-          @{data.username}&apos;s annual commit tape
-        </span>
-      </div>
-
-      {/* Clean, Centered Year Display — Guaranteed Inside 342px Safe Width */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
         <div
-          className="yr-num tabular"
+          className="tabular"
           style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 700,
-            fontSize: 112,
-            lineHeight: '100px',
-            letterSpacing: '-0.055em',
-            color: '#F4F1EA',
+            fontWeight: 800,
+            fontSize: 84,
+            lineHeight: '80px',
+            letterSpacing: '-0.05em',
+            color: '#16231D',
           }}
         >
           {data.year}
         </div>
+      </div>
 
-        {/* Framed Mini Heatmap Preview */}
+      {/* Floating 2022 Editorial Illustration */}
+      <div
+        className="yr-in"
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
+        <img
+          src="/illustrations/press.png"
+          alt="Stacked books and printing press roller"
+          width={828}
+          height={740}
+          style={{ width: 256, height: 'auto', display: 'block' }}
+        />
+      </div>
+
+      {/* Grounded Heatmap + Editorial Caption */}
+      <div className="yr-in" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
-          className="yr-card"
           style={{
-            borderRadius: 16,
-            backgroundColor: '#181B22',
-            border: '1px solid rgba(255, 255, 255, 0.09)',
-            padding: '14px 14px 12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
+            padding: '12px 14px',
+            borderRadius: 14,
+            backgroundColor: '#FFFFFF',
+            border: '1px solid rgba(22, 35, 29, 0.1)',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 9.5,
-              letterSpacing: '0.1em',
-              color: 'rgba(244, 241, 234, 0.55)',
-            }}
-          >
-            <span>53-WEEK WAVEFORM</span>
-            <span style={{ color: '#C8F135' }}>READY</span>
-          </div>
           <Heatmap
             calendar={data.calendar}
-            color="#FF4D00"
+            color="#1E6B4B"
             width={312}
             gap={1.5}
             radius={1.1}
           />
         </div>
-      </div>
 
-      <div
-        className="yr-foot"
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
-          paddingTop: 14,
-        }}
-      >
         <div
           style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 600,
-            fontSize: 22,
-            lineHeight: '26px',
-            maxWidth: 220,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
           }}
         >
-          Your year in code is ready to play.
+          <div
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: 25,
+              lineHeight: '29px',
+              maxWidth: 230,
+            }}
+          >
+            Your year in code is ready to read.
+          </div>
+          <span
+            style={{
+              fontSize: 12,
+              fontWeight: 700,
+              color: accent,
+            }}
+          >
+            Tap →
+          </span>
         </div>
-        <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 11,
-            color: accent,
-          }}
-        >
-          TAP →
-        </span>
       </div>
     </div>
   );
