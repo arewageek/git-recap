@@ -15,8 +15,8 @@ export function PhraseRoller({
   finalText,
   paused,
   color,
-  revealAt = 4.6,
-  height = 84,
+  revealAt = 1.9,
+  height = 54,
 }: PhraseRollerProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -26,28 +26,24 @@ export function PhraseRoller({
       const items = gsap.utils.toArray<HTMLElement>('.roller-line');
       if (items.length === 0) return;
 
-      gsap.set(items, { autoAlpha: 0, yPercent: 105 });
+      gsap.set(items, { autoAlpha: 0, yPercent: 100 });
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
       const stepWindow = revealAt / Math.max(1, phrases.length);
       items.forEach((el, idx) => {
         const isLast = idx === items.length - 1;
         const startAt = isLast ? revealAt : idx * stepWindow;
-        tl.to(
-          el,
-          { autoAlpha: 1, yPercent: 0, duration: 0.5 },
-          startAt,
-        );
+        tl.to(el, { autoAlpha: 1, yPercent: 0, duration: 0.42 }, startAt);
         if (!isLast) {
           tl.to(
             el,
             {
               autoAlpha: 0,
-              yPercent: -105,
-              duration: 0.36,
+              yPercent: -100,
+              duration: 0.3,
               ease: MOTION.easeInOut,
             },
-            startAt + Math.max(0.85, stepWindow - 0.35),
+            startAt + Math.max(0.55, stepWindow - 0.28),
           );
         }
       });
@@ -86,11 +82,12 @@ export function PhraseRoller({
           style={{
             position: 'absolute',
             inset: 0,
-            fontFamily: 'var(--font-serif)',
-            fontStyle: idx === lines.length - 1 ? 'italic' : 'normal',
-            fontSize: 30,
-            lineHeight: '34px',
-            letterSpacing: '-0.01em',
+            fontFamily: 'var(--font-sans)',
+            fontWeight: idx === lines.length - 1 ? 600 : 500,
+            fontSize: 18,
+            lineHeight: '24px',
+            letterSpacing: '-0.015em',
+            opacity: idx === lines.length - 1 ? 0.92 : 0.78,
           }}
         >
           {line}

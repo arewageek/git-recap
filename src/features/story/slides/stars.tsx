@@ -7,14 +7,14 @@ import { useStage } from '../context';
 const STAR_PATH =
   'M50 0 C54 34 66 46 100 50 C66 54 54 66 50 100 C46 66 34 54 0 50 C34 46 46 34 50 0 Z';
 
-const SPARKS = Array.from({ length: 14 }, (_, i) => {
+const SPARKS = Array.from({ length: 12 }, (_, i) => {
   const angle = (i * 137.5 * Math.PI) / 180;
   return {
     id: i,
-    tx: Math.cos(angle) * (105 + (i % 3) * 32),
-    ty: Math.sin(angle) * (76 + (i % 4) * 24),
-    size: 12 + (i % 3) * 6,
-    color: i % 3 === 0 ? '#D9F94E' : i % 3 === 1 ? '#E83F25' : '#F3EFE6',
+    tx: Math.cos(angle) * (92 + (i % 3) * 28),
+    ty: Math.sin(angle) * (66 + (i % 3) * 22),
+    size: 11 + (i % 3) * 5,
+    color: i % 3 === 0 ? '#F59E0B' : i % 3 === 1 ? '#FF4D00' : '#F4F1EA',
   };
 });
 
@@ -31,25 +31,24 @@ export function StarsSlide() {
       const counter = { val: 0 };
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      gsap.to('.twinkle-star', {
-        scale: 0.82,
+      gsap.to('.st-amb', {
+        scale: 0.84,
         rotation: 12,
-        duration: 1.9,
+        duration: 2,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
-        stagger: 0.35,
+        stagger: 0.3,
       });
 
-      gsap.set('.spark-star', { scale: 0, autoAlpha: 0, x: 0, y: 0 });
+      gsap.set('.st-spark', { scale: 0, autoAlpha: 0, x: 0, y: 0 });
 
-      tl.from('.star-head', { y: 18, autoAlpha: 0, duration: 0.45 }, 0.08)
-        .from('.star-reveal', { y: 36, autoAlpha: 0, duration: 0.6, stagger: 0.1 }, 4.55)
+      tl.from('.st-enter', { y: 18, autoAlpha: 0, duration: 0.48, stagger: 0.08 }, 0.08)
         .to(
           counter,
           {
             val: stars,
-            duration: 1.65,
+            duration: 1.55,
             ease: 'expo.out',
             snap: { val: 1 },
             onUpdate: () => {
@@ -58,32 +57,25 @@ export function StarsSlide() {
               }
             },
           },
-          4.6,
+          1.55,
         )
         .to(
-          '.spark-star',
+          '.st-spark',
           {
-            x: (i) => SPARKS[i].tx,
-            y: (i) => SPARKS[i].ty,
-            scale: 1.15,
+            x: (i: number) => SPARKS[i].tx,
+            y: (i: number) => SPARKS[i].ty,
+            scale: 1.1,
             rotation: 90,
             autoAlpha: 1,
-            duration: 0.72,
-            ease: 'expo.out',
-            stagger: 0.03,
+            duration: 0.65,
+            stagger: 0.028,
           },
-          4.75,
+          1.68,
         )
         .to(
-          '.spark-star',
-          {
-            scale: 0,
-            autoAlpha: 0,
-            duration: 0.45,
-            ease: 'power2.in',
-            stagger: 0.02,
-          },
-          5.35,
+          '.st-spark',
+          { scale: 0, autoAlpha: 0, duration: 0.42, ease: 'power2.in', stagger: 0.02 },
+          2.25,
         );
 
       tlRef.current = tl;
@@ -106,133 +98,107 @@ export function StarsSlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '96px 26px 38px',
+        padding: '84px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        background:
+          'radial-gradient(110% 55% at 50% 48%, rgba(245, 158, 11, 0.16) 0%, transparent 65%), #111317',
         overflow: 'hidden',
       }}
     >
-      {/* Ambient twinkling typographic stars */}
-      <svg
-        className="twinkle-star"
-        width="74"
-        height="74"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        style={{ position: 'absolute', right: 24, top: 148, opacity: 0.9 }}
-      >
-        <path d={STAR_PATH} fill={accent} />
-      </svg>
-      <svg
-        className="twinkle-star"
-        width="26"
-        height="26"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        style={{ position: 'absolute', right: 112, top: 214, opacity: 0.65 }}
-      >
-        <path d={STAR_PATH} fill="#E83F25" />
-      </svg>
-      <svg
-        className="twinkle-star"
-        width="34"
-        height="34"
-        viewBox="0 0 100 100"
-        aria-hidden="true"
-        style={{ position: 'absolute', left: 32, bottom: 158, opacity: 0.5 }}
-      >
-        <path d={STAR_PATH} fill={ink} />
-      </svg>
-
-      <div className="star-head" style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="st-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          05 · TOTAL STARS · ALL TIME
+          05 // TOTAL STARS · ALL TIME
         </div>
 
         <PhraseRoller
-          phrases={[
-            'Good work leaves a mark.',
-            'People bookmarked what you built.',
-            'And kept coming back.',
-          ]}
-          finalText="Your repositories earned"
+          phrases={['People noticed what you shipped.', 'Across all your repositories:']}
+          finalText="Bookmarked by builders around the world."
           paused={paused}
           color={ink}
-          revealAt={4.5}
-          height={72}
+          revealAt={1.55}
+          height={48}
         />
       </div>
 
-      {/* Star Counter + Golden-Angle Particle Burst */}
+      {/* Centered Star Readout Card */}
       <div
-        className="star-reveal"
-        style={{ position: 'relative', zIndex: 2, padding: '16px 0' }}
+        className="st-enter"
+        style={{
+          position: 'relative',
+          borderRadius: 20,
+          backgroundColor: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(245, 158, 11, 0.28)',
+          padding: '28px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          gap: 10,
+        }}
       >
+        <svg className="st-amb" width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
+          <path d={STAR_PATH} fill={accent} />
+        </svg>
+
         <div
           aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '50%',
-            pointerEvents: 'none',
-          }}
+          style={{ position: 'absolute', left: '50%', top: '50%', pointerEvents: 'none' }}
         >
-          {SPARKS.map((spark) => (
+          {SPARKS.map((s) => (
             <svg
-              key={spark.id}
-              className="spark-star"
-              width={spark.size}
-              height={spark.size}
+              key={s.id}
+              className="st-spark"
+              width={s.size}
+              height={s.size}
               viewBox="0 0 100 100"
-              style={{
-                position: 'absolute',
-                left: -spark.size / 2,
-                top: -spark.size / 2,
-              }}
+              style={{ position: 'absolute', left: -s.size / 2, top: -s.size / 2 }}
             >
-              <path d={STAR_PATH} fill={spark.color} />
+              <path d={STAR_PATH} fill={s.color} />
             </svg>
           ))}
         </div>
 
         <AutoFit
           text={stars.toLocaleString('en-US')}
-          max={142}
-          min={48}
-          width={338}
-          lineHeight={0.9}
+          max={104}
+          min={40}
+          width={300}
+          lineHeight={0.94}
           style={{
             fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            letterSpacing: '-0.06em',
+            fontWeight: 700,
+            letterSpacing: '-0.05em',
             color: accent,
             fontVariantNumeric: 'tabular-nums',
           }}
         >
           <span ref={countRef}>0</span>
         </AutoFit>
+
+        <div style={{ fontSize: 13.5, color: 'rgba(244, 241, 234, 0.68)' }}>
+          GitHub stars collected
+        </div>
       </div>
 
       <div
-        className="star-reveal"
+        className="st-enter"
         style={{
-          position: 'relative',
-          zIndex: 2,
-          borderTop: '1px solid rgba(243, 239, 230, 0.2)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
           paddingTop: 14,
-          fontFamily: 'var(--font-serif)',
-          fontStyle: 'italic',
-          fontSize: 30,
-          lineHeight: '34px',
+          fontFamily: 'var(--font-display)',
+          fontWeight: 600,
+          fontSize: 20,
+          lineHeight: '26px',
         }}
       >
         You didn&apos;t just ship code. People starred it.

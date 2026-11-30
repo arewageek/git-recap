@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { AutoFit } from '../../../components/auto-fit';
+import { Heatmap } from '../../../components/heatmap';
 import { gsap, MOTION, useGSAP } from '../../../lib/gsap';
 import { PhraseRoller } from '../components/phrase-roller';
 import { useStage } from '../context';
@@ -17,25 +18,12 @@ export function CommitsSlide() {
       const counter = { val: 0 };
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      gsap.to('.ribbon-a', {
-        xPercent: -33.33,
-        duration: 16,
-        repeat: -1,
-        ease: 'none',
-      });
-      gsap.fromTo(
-        '.ribbon-b',
-        { xPercent: -33.33 },
-        { xPercent: 0, duration: 18, repeat: -1, ease: 'none' },
-      );
-
-      tl.from('.cm-head', { y: 18, autoAlpha: 0, duration: 0.45 }, 0.08)
-        .from('.cm-reveal', { y: 40, autoAlpha: 0, duration: 0.62, stagger: 0.1 }, 4.55)
+      tl.from('.cm-enter', { y: 18, autoAlpha: 0, duration: 0.48, stagger: 0.08 }, 0.08)
         .to(
           counter,
           {
             val: total,
-            duration: 1.65,
+            duration: 1.55,
             ease: 'expo.out',
             snap: { val: 1 },
             onUpdate: () => {
@@ -44,7 +32,7 @@ export function CommitsSlide() {
               }
             },
           },
-          4.6,
+          1.55,
         );
 
       tlRef.current = tl;
@@ -61,161 +49,114 @@ export function CommitsSlide() {
     { dependencies: [paused] },
   );
 
-  const finalLine =
-    total === 0
-      ? 'A clean slate. The first commit is always the hardest.'
-      : `That averages ${data.commitsPerDay} ${data.commitsPerDay === 1 ? 'commit' : 'commits'} every single day.`;
-
   return (
     <div
       ref={scopeRef}
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '96px 26px 38px',
+        padding: '84px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        overflow: 'hidden',
       }}
     >
-      {/* Background diagonal press-tape texture */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          left: -90,
-          right: -90,
-          top: 190,
-          transform: 'rotate(-7deg)',
-          opacity: 0.12,
-          pointerEvents: 'none',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 4,
-        }}
-      >
-        <div
-          className="ribbon-a"
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: 54,
-            lineHeight: '52px',
-            whiteSpace: 'nowrap',
-            color: 'transparent',
-            WebkitTextStroke: `1.5px ${ink}`,
-          }}
-        >
-          {'GIT COMMIT · SHIP · '.repeat(8)}
-        </div>
-        <div
-          className="ribbon-b"
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: 54,
-            lineHeight: '52px',
-            whiteSpace: 'nowrap',
-            color: 'transparent',
-            WebkitTextStroke: `1.5px ${ink}`,
-          }}
-        >
-          {'PUSH · MERGE · BUILD · '.repeat(8)}
-        </div>
-      </div>
-
-      <div className="cm-head" style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="cm-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          02 · TOTAL COMMITS
+          02 // TOTAL OUTPUT
         </div>
 
         <PhraseRoller
-          phrases={[
-            'Lines written, bugs chased.',
-            'Late nights and clean merges.',
-            'Every single push, counted.',
-          ]}
-          finalText={finalLine}
+          phrases={['Every fix, feature, and merge.', 'Here is your total output:']}
+          finalText={
+            total === 0
+              ? 'A clean slate ready for your first push.'
+              : `Averaging ${data.commitsPerDay} ${data.commitsPerDay === 1 ? 'commit' : 'commits'} per day.`
+          }
           paused={paused}
           color={ink}
-          revealAt={4.5}
-          height={82}
+          revealAt={1.55}
+          height={48}
         />
       </div>
 
-      {/* Main Commit Figure */}
-      <div className="cm-reveal" style={{ position: 'relative', zIndex: 2 }}>
-        <div
-          style={{
-            fontSize: 10,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            opacity: 0.65,
-            marginBottom: 6,
-          }}
-        >
-          PRESS OUTPUT // {data.year}
-        </div>
-        <AutoFit
-          text={total.toLocaleString('en-US')}
-          max={118}
-          min={44}
-          width={338}
-          lineHeight={0.92}
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            letterSpacing: '-0.06em',
-            color: ink,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          <span ref={countRef}>0</span>
-        </AutoFit>
-      </div>
-
-      {/* Footer */}
+      {/* Tactile Output Panel */}
       <div
-        className="cm-reveal"
+        className="cm-enter"
         style={{
-          position: 'relative',
-          zIndex: 2,
+          borderRadius: 20,
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(18, 19, 22, 0.1)',
+          padding: '22px 18px 18px',
           display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          borderTop: `1px solid ${ink}`,
-          paddingTop: 14,
-          fontSize: 11,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
+          flexDirection: 'column',
+          gap: 18,
+          boxShadow: '0 12px 32px rgba(18, 19, 22, 0.06)',
         }}
       >
         <div>
-          <span
+          <AutoFit
+            text={total.toLocaleString('en-US')}
+            max={96}
+            min={38}
+            width={304}
+            lineHeight={0.94}
             style={{
-              display: 'inline-block',
-              padding: '3px 9px',
-              backgroundColor: ink,
-              color: '#F3EFE6',
-              borderRadius: 4,
-              fontWeight: 600,
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              letterSpacing: '-0.05em',
+              color: ink,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {data.rank} OF DEVS
-          </span>
+            <span ref={countRef}>0</span>
+          </AutoFit>
+          <div style={{ fontSize: 14, color: '#646873', marginTop: 6 }}>
+            contributions across {data.year}
+          </div>
         </div>
-        <div style={{ textAlign: 'right', opacity: 0.78 }}>
-          {data.activeDays} ACTIVE DAYS
-        </div>
+
+        <Heatmap
+          calendar={data.calendar}
+          color={accent}
+          width={304}
+          gap={1.5}
+          radius={1.1}
+        />
+      </div>
+
+      <div
+        className="cm-enter"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderTop: '1px solid rgba(18, 19, 22, 0.14)',
+          paddingTop: 14,
+          fontFamily: 'var(--font-mono)',
+          fontSize: 11,
+        }}
+      >
+        <span
+          style={{
+            padding: '4px 10px',
+            borderRadius: 99,
+            backgroundColor: ink,
+            color: '#F4F1EA',
+            fontWeight: 600,
+          }}
+        >
+          {data.rank.toUpperCase()}
+        </span>
+        <span style={{ color: '#646873' }}>PEAK DAY: {data.maxCommitsInADay}</span>
       </div>
     </div>
   );

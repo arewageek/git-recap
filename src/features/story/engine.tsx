@@ -7,23 +7,16 @@ import {
   useState,
 } from 'react';
 import { ArrowLeft, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  computeMobileLayout,
+  STAGE_W,
+} from '../../components/mobile-shell';
+import type { MobileLayout } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
 import type { StoryId, WrappedStats } from '../../lib/types';
 import { AmbientSynth, SOUND_TRACKS } from './audio';
 import { StageContext } from './context';
 import type { StorySlideConfig } from './context';
-
-const STAGE_W = 390;
-const STAGE_H_MAX = 844;
-const STAGE_H_MIN = 720;
-
-interface ViewportLayout {
-  desktop: boolean;
-  scale: number;
-  stageH: number;
-  frameW: number;
-  frameH: number;
-}
 
 interface StoryEngineProps {
   slides: StorySlideConfig[];
@@ -32,28 +25,6 @@ interface StoryEngineProps {
   previous: WrappedStats | null;
   onStoryChange?: (id: StoryId) => void;
   onExit: () => void;
-}
-
-function computeLayout(w: number, h: number): ViewportLayout {
-  if (w >= 640) {
-    const scale = Math.min(1, (h - 56) / STAGE_H_MAX);
-    return {
-      desktop: true,
-      scale,
-      stageH: STAGE_H_MAX,
-      frameW: STAGE_W * scale,
-      frameH: STAGE_H_MAX * scale,
-    };
-  }
-  const scale = Math.min(w / STAGE_W, h / STAGE_H_MIN);
-  const stageH = Math.max(STAGE_H_MIN, Math.min(STAGE_H_MAX, h / scale));
-  return {
-    desktop: false,
-    scale,
-    stageH,
-    frameW: w,
-    frameH: h,
-  };
 }
 
 export function StoryEngine({
@@ -71,8 +42,8 @@ export function StoryEngine({
   const progressTweenRef = useRef<gsap.core.Tween | null>(null);
   const synthRef = useRef<AmbientSynth | null>(null);
 
-  const [layout, setLayout] = useState<ViewportLayout>(() =>
-    computeLayout(window.innerWidth, window.innerHeight),
+  const [layout, setLayout] = useState<MobileLayout>(() =>
+    computeMobileLayout(window.innerWidth, window.innerHeight),
   );
   const [index, setIndex] = useState(() => {
     if (initialSlideId) {
@@ -126,7 +97,7 @@ export function StoryEngine({
     const el = outerRef.current;
     if (!el) return;
     const update = () =>
-      setLayout(computeLayout(el.clientWidth, el.clientHeight));
+      setLayout(computeMobileLayout(el.clientWidth, el.clientHeight));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -134,9 +105,7 @@ export function StoryEngine({
   }, []);
 
   useEffect(() => {
-    if (current) {
-      onStoryChange?.(current.id);
-    }
+    if (current) onStoryChange?.(current.id);
   }, [current, onStoryChange]);
 
   const { contextSafe } = useGSAP({ scope: outerRef });
@@ -186,7 +155,7 @@ export function StoryEngine({
 
         tl.to(curtain, {
           clipPath: 'inset(0% 0% 0% 0%)',
-          duration: 0.34,
+          duration: 0.3,
           ease: MOTION.easeInOut,
         })
           .call(() => {
@@ -201,10 +170,10 @@ export function StoryEngine({
               clipPath: forward
                 ? 'inset(0% 0% 100% 0%)'
                 : 'inset(100% 0% 0% 0%)',
-              duration: 0.38,
+              duration: 0.34,
               ease: MOTION.easeOut,
             },
-            '+=0.04',
+            '+=0.03',
           );
       });
 
@@ -241,7 +210,6 @@ export function StoryEngine({
     }
   }, [transitionTo]);
 
-  // GSAP progress bar timer for the active slide
   useGSAP(
     () => {
       progressTweenRef.current?.kill();
@@ -260,20 +228,15 @@ export function StoryEngine({
             scaleX: 1,
             duration: current.duration,
             ease: 'none',
-            onComplete: () => {
-              transitionTo(indexRef.current + 1);
-            },
+            onComplete: () => transitionTo(indexRef.current + 1),
           },
         );
       } else {
-        // Loading slide (not in progress bar) still uses a GSAP delayedCall
         progressTweenRef.current = gsap.to(
           {},
           {
             duration: current.duration,
-            onComplete: () => {
-              transitionTo(indexRef.current + 1);
-            },
+            onComplete: () => transitionTo(indexRef.current + 1),
           },
         );
       }
@@ -281,7 +244,6 @@ export function StoryEngine({
     { dependencies: [index, runKey, current.duration], scope: outerRef },
   );
 
-  // Sync GSAP progress bar tween pause state
   useEffect(() => {
     const tween = progressTweenRef.current;
     if (!tween) return;
@@ -289,20 +251,18 @@ export function StoryEngine({
     else tween.resume();
   }, [isPaused]);
 
-  // Subtle frame compression on hold-to-pause
   useGSAP(
     () => {
       if (!frameRef.current) return;
       gsap.to(frameRef.current, {
         scale: holding ? 0.985 : 1,
-        duration: 0.18,
+        duration: 0.16,
         ease: 'power2.out',
       });
     },
     { dependencies: [holding], scope: outerRef },
   );
 
-  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -344,10 +304,7 @@ export function StoryEngine({
     synthRef.current?.setTrack(SOUND_TRACKS[nextIdx].id);
   };
 
-  const barSlides = useMemo(
-    () => slides.filter((s) => s.inBar),
-    [slides],
-  );
+  const barSlides = useMemo(() => slides.filter((s) => s.inBar), [slides]);
   const activeBarIdx = barSlides.findIndex((s) => s.id === current.id);
   const canGoBack = index > 0 && slides[index - 1].inBar;
   const canGoNext = index < slides.length - 1;
@@ -361,7 +318,7 @@ export function StoryEngine({
       bg: current.bg,
       ink: current.ink,
       accent: current.accent,
-      nextBg: nextSlide?.bg ?? '#111110',
+      nextBg: nextSlide?.bg ?? '#111317',
       next,
       back,
       goTo,
@@ -394,9 +351,9 @@ export function StoryEngine({
         position: 'fixed',
         inset: 0,
         height: '100dvh',
-        backgroundColor: layout.desktop ? '#0D0D0C' : current.bg,
+        backgroundColor: layout.desktop ? 'var(--desk)' : current.bg,
         backgroundImage: layout.desktop
-          ? 'radial-gradient(circle at 50% 42%, rgba(243, 239, 230, 0.06), transparent 62%)'
+          ? 'radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.055), transparent 60%)'
           : undefined,
         display: 'flex',
         alignItems: 'center',
@@ -405,7 +362,6 @@ export function StoryEngine({
         zIndex: 20,
       }}
     >
-      {/* Desktop navigation controls */}
       {layout.desktop && current.nav && (
         <>
           <button
@@ -418,12 +374,12 @@ export function StoryEngine({
               top: '50%',
               left: `calc(50% - ${layout.frameW / 2 + 52}px)`,
               transform: 'translate(-50%, -50%)',
-              width: 44,
-              height: 44,
+              width: 42,
+              height: 42,
               borderRadius: 99,
-              border: '1px solid rgba(243, 239, 230, 0.28)',
-              background: 'rgba(20, 20, 19, 0.65)',
-              color: '#F3EFE6',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              background: 'rgba(17, 19, 23, 0.85)',
+              color: '#F4F1EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -431,7 +387,7 @@ export function StoryEngine({
               cursor: canGoBack ? 'pointer' : 'default',
             }}
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={17} />
           </button>
 
           <button
@@ -444,12 +400,12 @@ export function StoryEngine({
               top: '50%',
               left: `calc(50% + ${layout.frameW / 2 + 52}px)`,
               transform: 'translate(-50%, -50%)',
-              width: 44,
-              height: 44,
+              width: 42,
+              height: 42,
               borderRadius: 99,
-              border: '1px solid rgba(243, 239, 230, 0.28)',
-              background: 'rgba(20, 20, 19, 0.65)',
-              color: '#F3EFE6',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              background: 'rgba(17, 19, 23, 0.85)',
+              color: '#F4F1EA',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -457,12 +413,11 @@ export function StoryEngine({
               cursor: canGoNext ? 'pointer' : 'default',
             }}
           >
-            <ArrowRight size={18} />
+            <ArrowRight size={17} />
           </button>
         </>
       )}
 
-      {/* Stage Frame */}
       <div
         ref={frameRef}
         onPointerDown={(e) => {
@@ -507,16 +462,15 @@ export function StoryEngine({
         }}
         onPointerCancel={clearPointer}
         onPointerLeave={clearPointer}
-        className={current.dark ? 'paper-grain-dark' : 'paper-grain'}
         style={{
           position: 'relative',
           width: layout.frameW,
           height: layout.frameH,
           overflow: 'hidden',
           backgroundColor: current.bg,
-          borderRadius: layout.desktop ? 24 * layout.scale : 0,
+          borderRadius: layout.desktop ? 34 * layout.scale : 0,
           boxShadow: layout.desktop
-            ? '0 28px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(243, 239, 230, 0.14)'
+            ? '0 32px 100px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12)'
             : 'none',
           touchAction: 'pan-y',
           userSelect: 'none',
@@ -539,13 +493,6 @@ export function StoryEngine({
           }}
         >
           <StageContext.Provider value={stageValue}>
-            {/* Registration corner marks for monograph feel */}
-            <div className="crop-mark" style={{ left: 10, top: 10 }} />
-            <div className="crop-mark" style={{ right: 10, top: 10 }} />
-            <div className="crop-mark" style={{ left: 10, bottom: 10 }} />
-            <div className="crop-mark" style={{ right: 10, bottom: 10 }} />
-
-            {/* Active Slide */}
             <div
               key={`${current.id}:${runKey}`}
               style={{ position: 'absolute', inset: 0, zIndex: 1 }}
@@ -553,7 +500,6 @@ export function StoryEngine({
               {current.render()}
             </div>
 
-            {/* GSAP Architectural Curtain Transition Overlay */}
             <div
               ref={curtainRef}
               aria-hidden="true"
@@ -567,7 +513,6 @@ export function StoryEngine({
               }}
             />
 
-            {/* Top Progress Strip & Monograph Chrome */}
             {current.inBar && (
               <div
                 style={{
@@ -575,7 +520,7 @@ export function StoryEngine({
                   left: 0,
                   top: 0,
                   width: '100%',
-                  padding: '14px 16px 0',
+                  padding: '16px 18px 0',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
@@ -596,8 +541,8 @@ export function StoryEngine({
                           idx < activeBarIdx
                             ? current.ink
                             : current.dark
-                              ? 'rgba(243, 239, 230, 0.22)'
-                              : 'rgba(17, 17, 16, 0.2)',
+                              ? 'rgba(244, 241, 234, 0.2)'
+                              : 'rgba(18, 19, 22, 0.18)',
                       }}
                     >
                       {idx === activeBarIdx && (
@@ -628,17 +573,18 @@ export function StoryEngine({
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 8,
+                        gap: 7,
+                        fontFamily: 'var(--font-mono)',
                         fontSize: 10,
                         fontWeight: 600,
-                        letterSpacing: '0.12em',
+                        letterSpacing: '0.1em',
                         textTransform: 'uppercase',
                       }}
                     >
                       <span
                         style={{
-                          width: 7,
-                          height: 7,
+                          width: 6,
+                          height: 6,
                           borderRadius: 99,
                           backgroundColor: current.accent,
                           display: 'inline-block',
@@ -656,21 +602,22 @@ export function StoryEngine({
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: 6,
-                          padding: '5px 10px',
+                          gap: 5,
+                          padding: '5px 9px',
                           borderRadius: 99,
-                          border: `1px solid ${current.dark ? 'rgba(243,239,230,0.28)' : 'rgba(17,17,16,0.28)'}`,
+                          border: `1px solid ${current.dark ? 'rgba(244,241,234,0.2)' : 'rgba(18,19,22,0.22)'}`,
                           background: 'transparent',
-                          fontSize: 10,
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 9.5,
                           fontWeight: 600,
-                          letterSpacing: '0.08em',
+                          letterSpacing: '0.06em',
                           textTransform: 'uppercase',
                         }}
                       >
                         {soundIdx === 0 ? (
-                          <VolumeX size={12} />
+                          <VolumeX size={11} />
                         ) : (
-                          <Volume2 size={12} />
+                          <Volume2 size={11} />
                         )}
                         <span>{SOUND_TRACKS[soundIdx].label}</span>
                       </button>
@@ -679,12 +626,12 @@ export function StoryEngine({
                         type="button"
                         data-no-nav="true"
                         onClick={onExit}
-                        aria-label="Close recap"
+                        aria-label="Back to tape deck"
                         style={{
-                          width: 28,
-                          height: 28,
+                          width: 26,
+                          height: 26,
                           borderRadius: 99,
-                          border: `1px solid ${current.dark ? 'rgba(243,239,230,0.28)' : 'rgba(17,17,16,0.28)'}`,
+                          border: `1px solid ${current.dark ? 'rgba(244,241,234,0.2)' : 'rgba(18,19,22,0.22)'}`,
                           background: 'transparent',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -702,7 +649,6 @@ export function StoryEngine({
         </div>
       </div>
 
-      {/* Subtle desktop hint */}
       {layout.desktop && current.nav && (
         <div
           style={{
@@ -710,14 +656,15 @@ export function StoryEngine({
             bottom: 14,
             left: '50%',
             transform: 'translateX(-50%)',
-            fontSize: 11,
-            letterSpacing: '0.1em',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10.5,
+            letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: 'rgba(243, 239, 230, 0.45)',
+            color: 'rgba(244, 241, 234, 0.42)',
             whiteSpace: 'nowrap',
           }}
         >
-          {isPaused ? 'Paused · Release or press Space' : '← / → to step · Hold or Space to pause · Esc to exit'}
+          {isPaused ? 'Paused · Release or press Space' : '← / → to step · Hold or Space to pause · Esc to eject'}
         </div>
       )}
     </div>

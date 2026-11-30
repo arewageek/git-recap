@@ -21,8 +21,7 @@ export function StreakSlide() {
       const counter = { val: 0 };
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.st-head', { y: 18, autoAlpha: 0, duration: 0.45 }, 0.08)
-        .from('.st-reveal', { y: 36, autoAlpha: 0, duration: 0.6, stagger: 0.08 }, 4.55)
+      tl.from('.st-enter', { y: 18, autoAlpha: 0, duration: 0.48, stagger: 0.07 }, 0.08)
         .to(
           counter,
           {
@@ -39,7 +38,7 @@ export function StreakSlide() {
               }
             },
           },
-          4.6,
+          1.6,
         );
 
       tlRef.current = tl;
@@ -62,56 +61,65 @@ export function StreakSlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '96px 26px 38px',
+        padding: '84px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        background:
+          'radial-gradient(120% 50% at 50% 80%, rgba(200, 241, 53, 0.1) 0%, transparent 65%), #14171F',
       }}
     >
-      <div className="st-head" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="st-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          01 · LONGEST STREAK
+          01 // LONGEST STREAK
         </div>
 
         <PhraseRoller
-          phrases={[
-            'Consistency is quiet work.',
-            'Showing up day after day.',
-            'Here is your longest run.',
-          ]}
+          phrases={['Showing up every day adds up.', 'Your longest unbroken run:']}
           finalText={
             streak > 0
-              ? "You didn't miss a single day for"
-              : 'Every streak starts with one commit.'
+              ? 'Unbroken daily momentum.'
+              : 'Every streak begins with day one.'
           }
           paused={paused}
           color={ink}
-          revealAt={4.5}
-          height={76}
+          revealAt={1.6}
+          height={48}
         />
       </div>
 
-      {/* Giant Counter + Punch-Card Strip */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <div className="st-reveal">
+      {/* Main Instrument Readout — Visible Immediately */}
+      <div
+        className="st-enter"
+        style={{
+          borderRadius: 20,
+          backgroundColor: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          padding: '24px 20px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 18,
+        }}
+      >
+        <div>
           <AutoFit
             text={String(streak)}
-            max={178}
-            min={72}
-            width={338}
-            lineHeight={0.86}
+            max={124}
+            min={56}
+            width={300}
+            lineHeight={0.88}
             style={{
               fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              letterSpacing: '-0.06em',
+              fontWeight: 700,
+              letterSpacing: '-0.05em',
               color: accent,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -120,41 +128,29 @@ export function StreakSlide() {
           </AutoFit>
           <div
             style={{
-              fontFamily: 'var(--font-serif)',
-              fontStyle: 'italic',
-              fontSize: 42,
-              lineHeight: '44px',
+              fontFamily: 'var(--font-display)',
+              fontWeight: 600,
+              fontSize: 26,
+              lineHeight: '30px',
               marginTop: 6,
             }}
           >
-            {streak === 1 ? 'day straight.' : 'days straight.'}
+            {streak === 1 ? 'day in a row' : 'days in a row'}
           </div>
         </div>
 
-        {/* Punch-Card 12-Slot Telemetry Strip */}
-        <div
-          className="st-reveal"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${SLOTS}, 1fr)`,
-            gap: 5,
-            padding: '10px 0',
-            borderTop: '1px solid rgba(243, 239, 230, 0.2)',
-            borderBottom: '1px solid rgba(243, 239, 230, 0.2)',
-          }}
-        >
+        {/* 12-Slot Synced Telemetry Meter */}
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SLOTS}, 1fr)`, gap: 5 }}>
           {Array.from({ length: SLOTS }, (_, i) => {
             const active = i < litCount;
             return (
               <div
                 key={i}
                 style={{
-                  height: 24,
-                  borderRadius: 3,
-                  backgroundColor: active
-                    ? accent
-                    : 'rgba(243, 239, 230, 0.12)',
-                  transition: 'background-color 140ms ease-out',
+                  height: 22,
+                  borderRadius: 4,
+                  backgroundColor: active ? accent : 'rgba(244, 241, 234, 0.1)',
+                  transition: 'background-color 140ms ease',
                 }}
               />
             );
@@ -162,34 +158,24 @@ export function StreakSlide() {
         </div>
       </div>
 
-      {/* Date Range Footer */}
       <div
-        className="st-reveal"
+        className="st-enter"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-end',
+          alignItems: 'center',
+          borderTop: '1px solid rgba(255, 255, 255, 0.12)',
+          paddingTop: 14,
+          fontFamily: 'var(--font-mono)',
           fontSize: 11,
-          letterSpacing: '0.08em',
-          textTransform: 'uppercase',
-          opacity: 0.82,
         }}
       >
-        <div>
-          {streak > 0 && data.streakStart ? (
-            <>
-              <div style={{ color: accent, fontWeight: 600 }}>
-                {formatShortDate(data.streakStart)} → {formatShortDate(data.streakEnd)}
-              </div>
-              <div style={{ marginTop: 4, opacity: 0.7 }}>
-                BEST RUN OF {data.year}
-              </div>
-            </>
-          ) : (
-            <div>STILL TIME IN {data.year}</div>
-          )}
-        </div>
-        <div style={{ opacity: 0.55 }}>PUNCH // 01</div>
+        <span style={{ color: accent }}>
+          {streak > 0 && data.streakStart
+            ? `${formatShortDate(data.streakStart)} → ${formatShortDate(data.streakEnd)}`
+            : `STILL TIME IN ${data.year}`}
+        </span>
+        <span style={{ opacity: 0.5 }}>{data.activeDays} ACTIVE DAYS</span>
       </div>
     </div>
   );

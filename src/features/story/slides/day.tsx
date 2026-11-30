@@ -15,22 +15,19 @@ export function DaySlide() {
 
   const hasActivity = data.bestDay.commits > 0;
   const winnerRow = hasActivity ? ORDER.indexOf(data.bestDay.index) : -1;
+  const maxDay = Math.max(...data.weekday, 1);
 
   useGSAP(
     () => {
       const rows = gsap.utils.toArray<HTMLElement>('.day-row');
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
-      tl.from('.day-head', { y: 18, autoAlpha: 0, duration: 0.45 }, 0.08).from(
-        rows,
-        { x: -24, autoAlpha: 0, duration: 0.42, stagger: 0.045 },
-        0.35,
-      );
+      tl.from('.day-enter', { y: 16, autoAlpha: 0, duration: 0.45, stagger: 0.06 }, 0.06)
+        .from(rows, { x: -18, autoAlpha: 0, duration: 0.36, stagger: 0.04 }, 0.22);
 
-      // Mechanical index scan across Mon -> Sun, then lock on winner
       const totalSteps = hasActivity ? ORDER.length + winnerRow : ORDER.length;
       for (let step = 0; step <= totalSteps; step += 1) {
-        const at = 4.55 + step * 0.095;
+        const at = 1.55 + step * 0.09;
         if (step < totalSteps) {
           tl.call(() => setActiveRow(step % ORDER.length), [], at);
         } else if (hasActivity) {
@@ -42,17 +39,8 @@ export function DaySlide() {
             [],
             at,
           );
-          if (rows[winnerRow]) {
-            tl.to(
-              rows[winnerRow],
-              { scale: 1.07, x: 8, duration: 0.45, ease: MOTION.easeSnap },
-              at,
-            );
-          }
         }
       }
-
-      tl.from('.day-foot', { y: 16, autoAlpha: 0, duration: 0.48 }, 4.55 + totalSteps * 0.095 + 0.15);
 
       tlRef.current = tl;
     },
@@ -74,115 +62,133 @@ export function DaySlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '96px 26px 38px',
+        padding: '84px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
       }}
     >
-      <div className="day-head" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="day-enter" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div
           style={{
-            fontSize: 11,
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10.5,
             fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            letterSpacing: '0.12em',
             color: accent,
           }}
         >
-          04 · PEAK DAY OF WEEK
+          04 // WEEKLY RHYTHM
         </div>
 
         <PhraseRoller
-          phrases={[
-            'We mapped your weekly rhythm.',
-            'One day stood out clearly.',
-            'Your favorite day to ship.',
-          ]}
+          phrases={['Scanning your weekly cadence...', 'Your strongest shipping day:']}
           finalText={
             hasActivity
-              ? 'One weekday carried the momentum.'
-              : 'No favorite weekday recorded yet.'
+              ? `${data.bestDay.commits.toLocaleString('en-US')} commits landed on ${data.bestDay.name}s.`
+              : `No weekly peak recorded yet.`
           }
           paused={paused}
           color={ink}
-          revealAt={4.5}
-          height={72}
+          revealAt={1.55}
+          height={48}
         />
       </div>
 
-      {/* 7-Day Mechanical Index Dial */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {/* 7-Day Tactile Selector List */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
         {ORDER.map((weekdayIdx, rowIdx) => {
+          const commits = data.weekday[weekdayIdx] ?? 0;
+          const pct = hasActivity ? Math.max(6, (commits / maxDay) * 100) : 6;
           const isLit = rowIdx === activeRow;
           const isWinner = locked && rowIdx === winnerRow;
-          const isWeekend = weekdayIdx === 0 || weekdayIdx === 6;
 
           return (
             <div
               key={weekdayIdx}
               className="day-row"
               style={{
+                padding: '10px 14px',
+                borderRadius: 12,
+                backgroundColor: isWinner
+                  ? '#121316'
+                  : isLit
+                    ? 'rgba(18, 19, 22, 0.1)'
+                    : 'rgba(255, 255, 255, 0.55)',
+                color: isWinner ? '#F4F1EA' : ink,
+                border: isWinner
+                  ? `1.5px solid ${accent}`
+                  : '1px solid rgba(18, 19, 22, 0.09)',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                transformOrigin: 'left center',
-                padding: '3px 0',
-                borderBottom: isWinner
-                  ? `1.5px solid ${accent}`
-                  : '1px solid rgba(17, 17, 16, 0.1)',
+                gap: 12,
+                transition: 'background-color 140ms ease, color 140ms ease',
               }}
             >
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: isWinner ? 42 : 34,
-                  lineHeight: isWinner ? '42px' : '36px',
-                  letterSpacing: '-0.04em',
-                  color: isWinner ? accent : isLit ? ink : 'transparent',
-                  WebkitTextStroke:
-                    isWinner || isLit
-                      ? '0px transparent'
-                      : `1.25px ${isWeekend ? 'rgba(17,17,16,0.3)' : 'rgba(17,17,16,0.72)'}`,
-                  transition: 'color 120ms ease, font-size 220ms ease',
+                  fontWeight: 700,
+                  fontSize: 17,
+                  width: 106,
+                  flexShrink: 0,
                 }}
               >
                 {WEEKDAYS[weekdayIdx]}
               </span>
-              {isWinner && (
-                <span
+
+              <div
+                style={{
+                  flex: 1,
+                  height: 6,
+                  borderRadius: 99,
+                  backgroundColor: isWinner
+                    ? 'rgba(244, 241, 234, 0.16)'
+                    : 'rgba(18, 19, 22, 0.1)',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
                   style={{
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    padding: '4px 8px',
-                    borderRadius: 4,
-                    backgroundColor: accent,
-                    color: '#F3EFE6',
+                    height: '100%',
+                    width: `${pct}%`,
+                    borderRadius: 99,
+                    backgroundColor: isWinner ? accent : ink,
+                    opacity: isWinner ? 1 : 0.45,
                   }}
-                >
-                  PEAK
-                </span>
-              )}
+                />
+              </div>
+
+              <span
+                className="tabular"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  width: 38,
+                  textAlign: 'right',
+                  color: isWinner ? '#C8F135' : '#646873',
+                }}
+              >
+                {commits}
+              </span>
             </div>
           );
         })}
       </div>
 
       <div
-        className="day-foot"
+        className="day-enter"
         style={{
-          fontSize: 14,
-          lineHeight: '21px',
-          maxWidth: 290,
-          opacity: 0.85,
+          fontFamily: 'var(--font-mono)',
+          fontSize: 10.5,
+          color: '#646873',
+          display: 'flex',
+          justifyContent: 'space-between',
         }}
       >
-        {hasActivity
-          ? `${data.bestDay.commits.toLocaleString('en-US')} commits landed on ${data.bestDay.name}s. That's when you're in flow.`
-          : `No commits logged in ${data.year} yet. Any day can be the first.`}
+        <span>MON → SUN DISTRIBUTION</span>
+        <span>{hasActivity ? data.bestDay.name.toUpperCase() : '—'}</span>
       </div>
     </div>
   );

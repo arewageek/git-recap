@@ -13,21 +13,12 @@ export function IntroSlide() {
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
 
       tl.from(
-        '.intro-photo',
-        {
-          y: -120,
-          rotation: -12,
-          scale: 0.88,
-          autoAlpha: 0,
-          duration: 0.72,
-          ease: MOTION.easeSnap,
-        },
-        0.1,
+        '.in-avatar',
+        { y: -36, scale: 0.9, autoAlpha: 0, duration: 0.6, ease: MOTION.easeSnap },
+        0.08,
       )
-        .from('.intro-hey', { yPercent: 105, duration: 0.58 }, 0.42)
-        .from('.intro-name', { yPercent: 105, duration: 0.62 }, 0.58)
-        .from('.intro-copy', { y: 20, autoAlpha: 0, duration: 0.52, stagger: 0.14 }, 0.95)
-        .from('.intro-foot', { y: 14, autoAlpha: 0, duration: 0.45 }, 1.35);
+        .from('.in-text', { y: 22, autoAlpha: 0, duration: 0.5, stagger: 0.1 }, 0.28)
+        .from('.in-meta', { y: 14, autoAlpha: 0, duration: 0.45 }, 0.65);
 
       tlRef.current = tl;
     },
@@ -49,180 +40,147 @@ export function IntroSlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '96px 26px 38px',
+        padding: '84px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
       }}
     >
-      {/* Contact-sheet avatar frame */}
+      {/* Subject Badge Card */}
       <div
+        className="in-avatar"
         style={{
           display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 14,
+          padding: 14,
+          borderRadius: 18,
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(18, 19, 22, 0.1)',
+          boxShadow: '0 10px 30px rgba(18, 19, 22, 0.06)',
         }}
       >
         <div
-          className="intro-photo"
           style={{
-            width: 148,
-            height: 168,
-            padding: '10px 10px 26px',
-            backgroundColor: '#F3EFE6',
-            color: '#111110',
-            borderRadius: 6,
-            boxShadow: '0 18px 40px rgba(0, 0, 0, 0.35)',
-            transform: 'rotate(-4deg)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
+            width: 68,
+            height: 68,
+            borderRadius: 14,
+            overflow: 'hidden',
+            flexShrink: 0,
+            backgroundColor: '#121316',
           }}
         >
-          <div
-            style={{
-              width: '100%',
-              flex: 1,
-              borderRadius: 3,
-              overflow: 'hidden',
-              backgroundColor: '#111110',
-            }}
-          >
-            {data.avatarUrl ? (
-              <img
-                src={data.avatarUrl}
-                alt={data.username}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  fontSize: 44,
-                  color: '#F3EFE6',
-                }}
-              >
-                {data.initials}
-              </div>
-            )}
-          </div>
-          <div
-            style={{
-              fontSize: 9,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              opacity: 0.72,
-            }}
-          >
-            FIG 01 · SUBJECT
-          </div>
-        </div>
-
-        <div
-          style={{
-            fontSize: 10,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            writingMode: 'vertical-rl',
-            opacity: 0.65,
-          }}
-        >
-          CATALOG // {data.year}
-        </div>
-      </div>
-
-      {/* Greeting */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div>
-          <div style={{ overflow: 'hidden' }}>
+          {data.avatarUrl ? (
+            <img
+              src={data.avatarUrl}
+              alt={data.username}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          ) : (
             <div
-              className="intro-hey"
               style={{
-                fontFamily: 'var(--font-serif)',
-                fontStyle: 'italic',
-                fontSize: 56,
-                lineHeight: '56px',
-                color: accent,
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontFamily: 'var(--font-display)',
+                fontWeight: 700,
+                fontSize: 24,
+                color: '#F4F1EA',
               }}
             >
-              Hey,
+              {data.initials}
             </div>
-          </div>
-          <div style={{ overflow: 'hidden' }}>
-            <div className="intro-name">
-              <AutoFit
-                text={`${data.firstName}.`}
-                max={60}
-                min={26}
-                width={338}
-                lineHeight={0.96}
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 800,
-                  letterSpacing: '-0.045em',
-                  color: ink,
-                }}
-              />
-            </div>
-          </div>
+          )}
         </div>
-
-        <div
-          className="intro-copy"
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: 28,
-            lineHeight: '33px',
-            maxWidth: 310,
-          }}
-        >
-          {data.totalCommits > 0
-            ? 'You shipped a lot of code this year.'
-            : `A quiet ${data.year} on GitHub so far.`}
-        </div>
-
-        <div
-          className="intro-copy"
-          style={{
-            fontSize: 13,
-            lineHeight: '20px',
-            opacity: 0.75,
-          }}
-        >
-          {data.totalCommits > 0
-            ? "Let's rewind the tape and inspect the numbers."
-            : "Let's take a quick look anyway."}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 10,
+              letterSpacing: '0.1em',
+              color: accent,
+              fontWeight: 600,
+            }}
+          >
+            SUBJECT // {data.year}
+          </div>
+          <AutoFit
+            text={`@${data.username}`}
+            max={16}
+            min={10}
+            width={212}
+            lineHeight={1.25}
+            style={{ fontFamily: 'var(--font-display)', fontWeight: 700, marginTop: 2 }}
+          />
+          <div style={{ fontSize: 12, color: '#646873', marginTop: 2 }}>
+            {data.activeDays} active days logged
+          </div>
         </div>
       </div>
 
-      {/* Footer spec */}
+      {/* Main Greeting */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div
+          className="in-text"
+          style={{
+            fontFamily: 'var(--font-display)',
+            fontWeight: 700,
+            fontSize: 44,
+            lineHeight: '46px',
+            letterSpacing: '-0.04em',
+            color: '#646873',
+          }}
+        >
+          Hey,
+        </div>
+        <div className="in-text" style={{ marginTop: -8 }}>
+          <AutoFit
+            text={`${data.firstName}.`}
+            max={56}
+            min={26}
+            width={342}
+            lineHeight={1.0}
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              letterSpacing: '-0.04em',
+              color: ink,
+            }}
+          />
+        </div>
+        <div
+          className="in-text"
+          style={{
+            fontSize: 18,
+            lineHeight: '26px',
+            color: '#3A3D45',
+            maxWidth: 310,
+            marginTop: 6,
+          }}
+        >
+          {data.totalCommits > 0
+            ? 'You pushed a serious amount of code this year. Let’s walk through your highlights.'
+            : `A quiet ${data.year} on GitHub so far — let’s take a quick look anyway.`}
+        </div>
+      </div>
+
+      {/* Footer Strip */}
       <div
-        className="intro-foot"
+        className="in-meta"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          borderTop: `1px solid ${ink}`,
+          borderTop: '1px solid rgba(18, 19, 22, 0.14)',
           paddingTop: 12,
-          fontSize: 11,
-          letterSpacing: '0.08em',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 10.5,
+          color: '#646873',
         }}
       >
-        <AutoFit
-          text={`@${data.username}`}
-          max={12}
-          min={8}
-          width={210}
-          lineHeight={1.2}
-          style={{ fontWeight: 600 }}
-        />
-        <span style={{ opacity: 0.65 }}>{data.year} EDITION</span>
+        <span>{data.rank.toUpperCase()}</span>
+        <span>{data.power.toUpperCase()}</span>
       </div>
     </div>
   );
