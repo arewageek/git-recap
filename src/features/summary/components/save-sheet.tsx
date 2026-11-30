@@ -165,7 +165,7 @@ export function SaveSheet({
                   gap: 4,
                 }}
               >
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13 }}>
+                <span style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: 13 }}>
                   {item.label}
                 </span>
                 <span style={{ fontSize: 9.5, opacity: 0.72 }}>
@@ -190,7 +190,7 @@ export function SaveSheet({
             border: 'none',
             backgroundColor: '#111110',
             color: '#D9F94E',
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 700,
             fontSize: 15,
             display: 'flex',

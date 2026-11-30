@@ -21,14 +21,14 @@ import { ExportFrame } from './components/export-frame';
 import { SaveSheet } from './components/save-sheet';
 import { ShareSheet } from './components/share-sheet';
 
-const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
+const CONFETTI = Array.from({ length: 20 }, (_, i) => ({
   id: i,
-  left: 14 + ((i * 37) % 362),
-  size: 7 + (i % 4) * 3,
-  color: ['#E83F25', '#D9F94E', '#1A4BFF', '#F3EFE6', '#E59A1A'][i % 5],
-  delay: (i % 7) * 0.07,
-  duration: 1.45 + (i % 5) * 0.22,
-  spin: (i % 2 === 0 ? 1 : -1) * (180 + (i % 4) * 90),
+  left: 18 + ((i * 39) % 354),
+  size: 7 + (i % 3) * 3,
+  color: ['#1E6B4B', '#D95D39', '#F5EBD6', '#E8F0EB', '#FAF8F4'][i % 5],
+  delay: (i % 6) * 0.08,
+  duration: 1.5 + (i % 4) * 0.24,
+  spin: (i % 2 === 0 ? 1 : -1) * (160 + (i % 4) * 80),
 }));
 
 export function SummarySlide() {
@@ -73,11 +73,10 @@ export function SummarySlide() {
     return () => window.clearTimeout(t);
   }, [notice]);
 
-  // Entrance & Confetti GSAP animation
   useGSAP(
     () => {
       gsap.from('.sum-el', {
-        y: 20,
+        y: 18,
         autoAlpha: 0,
         duration: 0.48,
         stagger: 0.06,
@@ -89,10 +88,10 @@ export function SummarySlide() {
         { y: -24, rotation: 0, autoAlpha: 1 },
         {
           y: height + 24,
-          rotation: (i) => CONFETTI[i].spin,
+          rotation: (i: number) => CONFETTI[i].spin,
           autoAlpha: 0,
-          duration: (i) => CONFETTI[i].duration,
-          delay: (i) => 0.25 + CONFETTI[i].delay,
+          duration: (i: number) => CONFETTI[i].duration,
+          delay: (i: number) => 0.22 + CONFETTI[i].delay,
           ease: 'power1.in',
         },
       );
@@ -100,7 +99,6 @@ export function SummarySlide() {
     { scope: scopeRef },
   );
 
-  // Radial GSAP clip-path ink-wash when changing colorways
   useGSAP(
     () => {
       if (!wipeState || !wipeRef.current) return;
@@ -109,7 +107,7 @@ export function SummarySlide() {
         { clipPath: `circle(0px at ${wipeState.x}px ${wipeState.y}px)` },
         {
           clipPath: `circle(780px at ${wipeState.x}px ${wipeState.y}px)`,
-          duration: 0.48,
+          duration: 0.46,
           ease: MOTION.easeOut,
           onComplete: () => setWipeState(null),
         },
@@ -167,7 +165,7 @@ export function SummarySlide() {
       const blob = await getPngBlob();
       const filename = `recap-${data.username}-${data.year}-${activeDef.id}-${format.id}.png`;
       triggerBlobDownload(blob, filename);
-      setNotice(`${format.label} PNG downloaded`);
+      setNotice(`${format.label} PNG saved`);
       setSheet(null);
     } catch {
       setNotice('Could not export image. Try again.');
@@ -176,7 +174,7 @@ export function SummarySlide() {
     }
   };
 
-  const cardScale = Math.min(0.8, (height - 306) / 608);
+  const cardScale = Math.min(0.79, (height - 304) / 608);
   const scaledW = 342 * cardScale;
   const scaledH = 608 * cardScale;
   const stepX = scaledW * 0.88 + 18;
@@ -216,22 +214,21 @@ export function SummarySlide() {
         ))}
       </div>
 
-      {/* Top Caption Bar */}
+      {/* Top Bar */}
       <div
         className="sum-el"
         style={{
-          padding: '0 22px',
+          padding: '0 24px',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          fontSize: 10.5,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
+          fontSize: 11.5,
+          fontWeight: 600,
           zIndex: 5,
         }}
       >
-        <span>{activeDef.edition}</span>
-        <span style={{ color: '#D9F94E' }}>{notice ?? 'Swipe editions'}</span>
+        <span style={{ color: '#FAF8F4' }}>{activeDef.label} card</span>
+        <span style={{ color: '#F5EBD6' }}>{notice ?? 'Swipe to switch style'}</span>
       </div>
 
       {/* Swipeable 5-Card Carousel */}
@@ -310,22 +307,21 @@ export function SummarySlide() {
           );
         })}
 
-        {/* Quick carousel chevron buttons */}
         <button
           type="button"
           aria-label="Previous card style"
           onClick={() => selectCard(cardIdx - 1)}
           style={{
             position: 'absolute',
-            left: 10,
+            left: 12,
             top: '50%',
             transform: 'translateY(-50%)',
             width: 30,
             height: 30,
             borderRadius: 99,
-            border: '1px solid rgba(243,239,230,0.28)',
-            backgroundColor: 'rgba(17,17,16,0.72)',
-            color: '#F3EFE6',
+            border: '1px solid rgba(250, 248, 244, 0.25)',
+            backgroundColor: 'rgba(22, 35, 29, 0.78)',
+            color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -340,15 +336,15 @@ export function SummarySlide() {
           onClick={() => selectCard(cardIdx + 1)}
           style={{
             position: 'absolute',
-            right: 10,
+            right: 12,
             top: '50%',
             transform: 'translateY(-50%)',
             width: 30,
             height: 30,
             borderRadius: 99,
-            border: '1px solid rgba(243,239,230,0.28)',
-            backgroundColor: 'rgba(17,17,16,0.72)',
-            color: '#F3EFE6',
+            border: '1px solid rgba(250, 248, 244, 0.25)',
+            backgroundColor: 'rgba(22, 35, 29, 0.78)',
+            color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -359,20 +355,29 @@ export function SummarySlide() {
         </button>
       </div>
 
-      {/* Controls Stack */}
+      {/* Comfortable Controls Dock — Generous 24px Horizontal Margins */}
       <div
         className="sum-el"
         data-no-nav="true"
         style={{
-          padding: '0 22px',
+          padding: '0 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: 14,
           zIndex: 6,
         }}
       >
-        {/* Edition Tabs */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
+        {/* Clean Style Switcher Pills */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(5, 1fr)',
+            gap: 5,
+            padding: 3,
+            borderRadius: 99,
+            backgroundColor: 'rgba(250, 248, 244, 0.08)',
+          }}
+        >
           {SUMMARY_CARDS.map((def, idx) => {
             const active = idx === cardIdx;
             return (
@@ -381,17 +386,14 @@ export function SummarySlide() {
                 type="button"
                 onClick={() => selectCard(idx)}
                 style={{
-                  padding: '5px 10px',
+                  padding: '6px 4px',
                   borderRadius: 99,
-                  border: active
-                    ? '1px solid #F3EFE6'
-                    : '1px solid rgba(243,239,230,0.2)',
-                  backgroundColor: active ? '#F3EFE6' : 'transparent',
-                  color: active ? '#111110' : 'rgba(243,239,230,0.72)',
-                  fontSize: 10,
+                  border: 'none',
+                  backgroundColor: active ? '#FAF8F4' : 'transparent',
+                  color: active ? '#16231D' : 'rgba(250, 248, 244, 0.72)',
+                  fontSize: 10.5,
                   fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 {def.label}
@@ -417,7 +419,7 @@ export function SummarySlide() {
                   height: 26,
                   borderRadius: 99,
                   backgroundColor: theme.swatch,
-                  border: '1.5px solid rgba(243,239,230,0.45)',
+                  border: '1.5px solid rgba(250, 248, 244, 0.45)',
                   padding: 0,
                 }}
               >
@@ -427,7 +429,7 @@ export function SummarySlide() {
                       position: 'absolute',
                       inset: -5,
                       borderRadius: 99,
-                      border: '2px solid #D9F94E',
+                      border: '2px solid #F5EBD6',
                     }}
                   />
                 )}
@@ -444,13 +446,12 @@ export function SummarySlide() {
             style={{
               flex: 1,
               height: 48,
-              borderRadius: 99,
+              borderRadius: 14,
               border: 'none',
-              backgroundColor: '#D9F94E',
-              color: '#111110',
-              fontFamily: 'var(--font-display)',
+              backgroundColor: '#FAF8F4',
+              color: '#16231D',
               fontWeight: 700,
-              fontSize: 15,
+              fontSize: 14.5,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -467,13 +468,12 @@ export function SummarySlide() {
             style={{
               flex: 1,
               height: 48,
-              borderRadius: 99,
-              border: '1.5px solid #F3EFE6',
+              borderRadius: 14,
+              border: '1.5px solid rgba(250, 248, 244, 0.42)',
               backgroundColor: 'transparent',
-              color: '#F3EFE6',
-              fontFamily: 'var(--font-display)',
+              color: '#FAF8F4',
               fontWeight: 700,
-              fontSize: 15,
+              fontSize: 14.5,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -491,10 +491,9 @@ export function SummarySlide() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: 10.5,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            opacity: 0.8,
+            fontSize: 11.5,
+            fontWeight: 600,
+            color: 'rgba(250, 248, 244, 0.78)',
           }}
         >
           <button
@@ -524,7 +523,7 @@ export function SummarySlide() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                color: '#D9F94E',
+                color: '#F5EBD6',
               }}
             >
               <ArrowLeftRight size={12} />
@@ -541,12 +540,12 @@ export function SummarySlide() {
               padding: 0,
             }}
           >
-            New handle →
+            New user →
           </button>
         </div>
       </div>
 
-      {/* Hidden Off-Screen Stage for Real PNG Rasterization */}
+      {/* Off-Screen Stage for PNG Export */}
       <div
         aria-hidden="true"
         style={{
@@ -569,7 +568,6 @@ export function SummarySlide() {
         </div>
       </div>
 
-      {/* Interactive Slide-Up Sheets */}
       {sheet === 'compare' && previous && (
         <CompareSheet
           current={data}

@@ -105,7 +105,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           width={298}
           lineHeight={0.92}
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 800,
             letterSpacing: '-0.06em',
             color: t.accent,
@@ -135,7 +135,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
             Streak
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
+          <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
             {data.longestStreak} {data.longestStreak === 1 ? 'day' : 'days'}
           </div>
         </div>
@@ -150,7 +150,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
             {data.stars > 0 ? 'Stars' : 'Active days'}
           </div>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
+          <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
             {data.stars > 0 ? formatCompact(data.stars) : data.activeDays}
           </div>
         </div>
@@ -171,7 +171,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={11}
             width={118}
             lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: 4 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
           />
         </div>
 
@@ -191,7 +191,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={11}
             width={118}
             lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: 4 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
           />
         </div>
 
@@ -211,7 +211,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={10}
             width={118}
             lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: 4 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
           />
         </div>
 
@@ -232,7 +232,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={10}
             width={118}
             lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: 4 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
           />
         </div>
       </div>
@@ -266,9 +266,9 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
 }
 
 export const monographCard: SummaryCardDefinition = {
-  id: 'monograph',
-  label: 'Monograph',
-  edition: 'ED. 05 · EDITORIAL COVER',
+  id: 'cover',
+  label: 'Cover',
+  edition: 'Cover Edition',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: MonographCard,
 };

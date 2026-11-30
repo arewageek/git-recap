@@ -115,7 +115,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontFamily: 'var(--font-display)',
+                fontFamily: 'var(--font-sans)',
                 fontWeight: 800,
                 fontSize: 24,
                 color: t.tileAFg,
@@ -130,7 +130,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span
               style={{
-                fontFamily: 'var(--font-display)',
+                fontFamily: 'var(--font-sans)',
                 fontWeight: 800,
                 fontSize: 26,
                 lineHeight: '26px',
@@ -191,7 +191,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
             width={154}
             lineHeight={0.94}
             style={{
-              fontFamily: 'var(--font-display)',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 800,
               letterSpacing: '-0.05em',
             }}
@@ -238,7 +238,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
               min={22}
               width={96}
               lineHeight={0.92}
-              style={{ fontFamily: 'var(--font-display)', fontWeight: 800, letterSpacing: '-0.05em' }}
+              style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, letterSpacing: '-0.05em' }}
             />
             <div style={{ fontSize: 10.5, fontWeight: 600, marginTop: 2 }}>
               {data.longestStreak === 1 ? 'day straight' : 'days straight'}
@@ -283,7 +283,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={11}
             width={92}
             lineHeight={1.1}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800 }}
           />
         </div>
 
@@ -307,7 +307,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={14}
             width={74}
             lineHeight={1.05}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800 }}
           />
         </div>
 
@@ -331,7 +331,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={13}
             width={74}
             lineHeight={1.05}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800 }}
           />
         </div>
       </div>
@@ -342,7 +342,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
           <span style={{ fontSize: 9.5, letterSpacing: '0.1em', textTransform: 'uppercase', opacity: 0.72 }}>
             {langs.length > 0 ? (langs.length === 1 ? 'Language' : 'Top languages') : 'Daily cadence'}
           </span>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 13 }}>
+          <span style={{ fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: 13 }}>
             {langs.length > 0 ? langs[0].name : `${data.commitsPerDay}/day`}
           </span>
         </div>
@@ -427,9 +427,9 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
 }
 
 export const catalogCard: SummaryCardDefinition = {
-  id: 'catalog',
-  label: 'Catalog',
-  edition: 'ED. 01 · SWISS SPECIMEN',
+  id: 'journal',
+  label: 'Journal',
+  edition: 'Journal Edition',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: CatalogCard,
 };

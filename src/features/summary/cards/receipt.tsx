@@ -54,7 +54,7 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
         </div>
         <div
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 800,
             fontSize: 28,
             lineHeight: '28px',
@@ -113,7 +113,7 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
         </span>
         <span
           style={{
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 800,
             fontSize: 18,
             color: t.accent,

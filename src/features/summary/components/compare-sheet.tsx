@@ -177,7 +177,7 @@ export function CompareSheet({ current, previous, onClose }: CompareSheetProps) 
               <span style={{ fontSize: 11, opacity: 0.45 }}>→</span>
               <span
                 style={{
-                  fontFamily: 'var(--font-display)',
+                  fontFamily: 'var(--font-sans)',
                   fontWeight: 700,
                   fontSize: 15,
                   flex: 1,

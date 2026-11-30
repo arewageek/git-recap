@@ -105,7 +105,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
             min={10}
             width={236}
             lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 700 }}
           />
         </div>
       </div>
@@ -183,7 +183,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
               min={10}
               width={124}
               lineHeight={1.1}
-              style={{ fontFamily: 'var(--font-display)', fontWeight: 700 }}
+              style={{ fontFamily: 'var(--font-sans)', fontWeight: 700 }}
             />
           </div>
         ))}
@@ -209,9 +209,9 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
 }
 
 export const blueprintCard: SummaryCardDefinition = {
-  id: 'blueprint',
-  label: 'Blueprint',
-  edition: 'ED. 04 · ARCHITECTURAL CAD',
+  id: 'draft',
+  label: 'Draft',
+  edition: 'Draft Edition',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: BlueprintCard,
 };

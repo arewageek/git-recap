@@ -127,7 +127,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
             width={196}
             lineHeight={0.92}
             style={{
-              fontFamily: 'var(--font-display)',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 800,
               letterSpacing: '-0.05em',
             }}
@@ -148,7 +148,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
             min={10}
             width={254}
             lineHeight={1.1}
-            style={{ fontFamily: 'var(--font-display)', fontWeight: 800, letterSpacing: '-0.03em' }}
+            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, letterSpacing: '-0.03em' }}
           />
           <div style={{ fontSize: 9.5, opacity: 0.72, marginTop: 2 }}>
             {data.year} · {data.power}

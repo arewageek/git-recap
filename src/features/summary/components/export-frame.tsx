@@ -32,15 +32,10 @@ export function ExportFrame({
     );
   }
 
-  const swatch = cardDef.themes[themeIndex]?.swatch ?? '#D9F94E';
-  const accent = swatch.toLowerCase() === '#141413' ? '#D9F94E' : swatch;
   const isWide = format.id === 'wide';
   const targetCardH = format.dh - 64;
   const scale = targetCardH / 608;
   const targetCardW = 342 * scale;
-  const yearStr = String(data.year);
-  const yearLines = isWide ? [yearStr] : [yearStr.slice(0, 2), yearStr.slice(2)];
-  const strokeFontSize = isWide ? 228 : 276;
 
   return (
     <div
@@ -49,42 +44,27 @@ export function ExportFrame({
         width: format.dw,
         height: format.dh,
         overflow: 'hidden',
-        backgroundColor: '#111110',
-        color: '#F3EFE6',
+        backgroundColor: '#16231D',
+        color: '#FAF8F4',
       }}
     >
-      {/* Outlined backdrop year typography */}
       <div
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
           display: 'flex',
-          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          opacity: 0.45,
+          fontWeight: 800,
+          fontSize: isWide ? 240 : 210,
+          letterSpacing: '-0.06em',
+          color: 'rgba(250, 248, 244, 0.06)',
         }}
       >
-        {yearLines.map((line) => (
-          <div
-            key={line}
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontWeight: 800,
-              fontSize: strokeFontSize,
-              lineHeight: `${Math.round(strokeFontSize * 0.8)}px`,
-              letterSpacing: '-0.06em',
-              color: 'transparent',
-              WebkitTextStroke: `2px ${accent}`,
-            }}
-          >
-            {line}
-          </div>
-        ))}
+        {data.year}
       </div>
 
-      {/* Tilted Specimen Card */}
       <div
         style={{
           position: 'absolute',
@@ -93,8 +73,7 @@ export function ExportFrame({
           width: targetCardW,
           height: targetCardH,
           borderRadius: 18 * scale,
-          transform: 'rotate(-3.5deg)',
-          boxShadow: `10px 10px 0px ${accent}`,
+          boxShadow: '0 22px 54px rgba(0, 0, 0, 0.35)',
         }}
       >
         <div
@@ -109,23 +88,21 @@ export function ExportFrame({
         </div>
       </div>
 
-      {/* Footer Watermark */}
       <div
         style={{
           position: 'absolute',
-          left: 22,
-          right: 22,
+          left: 24,
+          right: 24,
           bottom: 14,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           fontSize: 11,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          opacity: 0.85,
+          fontWeight: 600,
+          opacity: 0.78,
         }}
       >
-        <span>RECAP.DEV // {data.year}</span>
+        <span>Recap · {data.year}</span>
         <span>@{data.username}</span>
       </div>
     </div>

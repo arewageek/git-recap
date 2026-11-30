@@ -130,7 +130,7 @@ export function ShareSheet({ data, themeIndex, onClose }: ShareSheetProps) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 textDecoration: 'none',
-                fontFamily: 'var(--font-display)',
+                fontFamily: 'var(--font-sans)',
                 fontWeight: 700,
                 fontSize: 13.5,
               }}
@@ -149,7 +149,7 @@ export function ShareSheet({ data, themeIndex, onClose }: ShareSheetProps) {
             border: 'none',
             backgroundColor: '#111110',
             color: '#D9F94E',
-            fontFamily: 'var(--font-display)',
+            fontFamily: 'var(--font-sans)',
             fontWeight: 700,
             fontSize: 14.5,
             display: 'flex',
