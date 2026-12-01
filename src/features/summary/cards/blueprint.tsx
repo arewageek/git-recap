@@ -55,7 +55,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
             }}
           >
             {avatar ? (
-              <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <img src={avatar} alt="" crossOrigin="anonymous" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             ) : (
               <div
                 className="chroma-display"

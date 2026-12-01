@@ -105,6 +105,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
               <img
                 src={avatar}
                 alt=""
+                crossOrigin="anonymous"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
               />
             ) : (

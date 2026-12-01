@@ -65,6 +65,7 @@ export function IntroSlide() {
             <img
               src={data.avatarUrl}
               alt={data.username}
+              crossOrigin="anonymous"
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
           ) : (
