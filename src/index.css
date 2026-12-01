@@ -10,17 +10,10 @@
   --terracotta: #d95d39;
   --desk: #e9e4da;
 
-  /* Gallery Poster / Swiss-Street Collage palette */
-  --asphalt: #0f0f10;
-  --concrete: #f2efe9;
-  --vermilion: #e5391a;
-  --klein: #002fa7;
-  --cadmium: #f7c600;
-
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --font-poster: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+  --font-chroma: 'Archivo', system-ui, -apple-system, sans-serif;
 }
 
 *,
@@ -68,4 +61,21 @@ a {
 
 .square-export > * {
   border-radius: 0 !important;
+}
+
+/* Fluid variable-width display & body helpers for Chroma */
+.chroma-display {
+  font-family: var(--font-chroma);
+  font-weight: 900;
+  font-stretch: 122%;
+  font-variation-settings: 'wdth' 122;
+  letter-spacing: -0.055em;
+}
+
+.chroma-body {
+  font-family: var(--font-chroma);
+  font-weight: 600;
+  font-stretch: 102%;
+  font-variation-settings: 'wdth' 102;
+  letter-spacing: -0.02em;
 }
