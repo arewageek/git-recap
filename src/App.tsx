@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
+import { ChromaLanding } from './features/landing/chroma-landing';
 import { Landing } from './features/landing/landing';
-import { PosterLanding } from './features/landing/poster-landing';
+import { buildChromaSlides } from './features/story/chroma-slides';
 import { StoryEngine } from './features/story/engine';
-import { buildPosterSlides } from './features/story/poster-slides';
 import { buildStorySlides } from './features/story/slides';
 import { deriveWrappedStats } from './lib/derive';
 import { generateMockPayload } from './lib/mock';
@@ -33,7 +33,7 @@ function readInitialQuery(): {
     user: rawUser,
     slide: rawSlide,
     preset: rawMock && VALID_PRESETS.has(rawMock) ? rawMock : 'normal',
-    theme: rawVibe === 'poster' ? 'poster' : 'editorial',
+    theme: rawVibe === 'zen' ? 'zen' : 'chroma',
   };
 }
 
@@ -47,7 +47,7 @@ function writeQuery(
   if (user) params.set('u', user);
   if (user && slide && slide !== 'loading') params.set('s', slide);
   if (preset !== 'normal') params.set('mock', preset);
-  if (theme !== 'editorial') params.set('vibe', theme);
+  if (theme !== 'chroma') params.set('vibe', theme);
   const qs = params.toString();
   const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
   window.history.replaceState(null, '', nextUrl);
@@ -65,7 +65,7 @@ export default function App() {
     const current = deriveWrappedStats(generateMockPayload(activeUser, 2026, preset));
     const previous = deriveWrappedStats(generateMockPayload(activeUser, 2025, preset));
     const slides =
-      theme === 'poster' ? buildPosterSlides(current) : buildStorySlides(current);
+      theme === 'chroma' ? buildChromaSlides(current) : buildStorySlides(current);
     return { current, previous, slides };
   }, [activeUser, preset, theme]);
 
@@ -113,7 +113,7 @@ export default function App() {
         key={`${activeUser}:${preset}:${theme}`}
         slides={session.slides}
         initialSlideId={startSlide}
-        darkDesk={theme === 'poster'}
+        darkDesk={theme === 'chroma'}
         data={session.current}
         previous={session.previous}
         onStoryChange={handleStoryChange}
@@ -122,9 +122,9 @@ export default function App() {
     );
   }
 
-  if (theme === 'poster') {
+  if (theme === 'chroma') {
     return (
-      <PosterLanding
+      <ChromaLanding
         theme={theme}
         onThemeChange={handleThemeChange}
         preset={preset}

@@ -63,7 +63,7 @@ export function Landing({
   return (
     <MobileShell
       bg="#FAF8F4"
-      footerHint="Recap 2026 · Preview with sample data"
+      footerHint="Recap 2026 · Zen"
     >
       {() => (
         <div
@@ -99,7 +99,7 @@ export function Landing({
                 gap: 2,
               }}
             >
-              {(['editorial', 'poster'] as AppTheme[]).map((t) => {
+              {(['chroma', 'zen'] as AppTheme[]).map((t) => {
                 const active = t === theme;
                 return (
                   <button
@@ -116,7 +116,7 @@ export function Landing({
                       fontWeight: 600,
                     }}
                   >
-                    {t === 'editorial' ? 'Editorial' : 'Poster'}
+                    {t === 'chroma' ? 'Chroma' : 'Zen'}
                   </button>
                 );
               })}
