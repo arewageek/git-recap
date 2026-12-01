@@ -232,26 +232,52 @@ export function SummarySlide() {
           ) : (
             <span style={{ color: '#F5EBD6' }}>{notice.text}</span>
           )
-        ) : previous ? (
-          <button
-            type="button"
-            onClick={() => setSheet('compare')}
-            style={{
-              padding: '4px 10px',
-              borderRadius: 99,
-              border: '1px solid rgba(250, 248, 244, 0.22)',
-              backgroundColor: 'rgba(250, 248, 244, 0.08)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              fontSize: 11.5,
-              fontWeight: 600,
-            }}
-          >
-            <ArrowLeftRight size={11} />
-            <span>vs {previous.year}</span>
-          </button>
-        ) : null}
+        ) : (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            {previous && (
+              <button
+                type="button"
+                onClick={() => setSheet('compare')}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 99,
+                  border: '1px solid rgba(250, 248, 244, 0.22)',
+                  backgroundColor: 'rgba(250, 248, 244, 0.08)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                }}
+              >
+                <ArrowLeftRight size={11} />
+                <span>vs {previous.year}</span>
+              </button>
+            )}
+
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star Git Recap on GitHub"
+              style={{
+                padding: '4px 10px',
+                borderRadius: 99,
+                backgroundColor: '#D6FF38',
+                color: '#0D0E12',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                fontSize: 11.5,
+                fontWeight: 800,
+              }}
+            >
+              <Star size={11} fill="#0D0E12" color="#0D0E12" />
+              <span>Star</span>
+            </a>
+          </div>
+        )}
 
         <button
           type="button"

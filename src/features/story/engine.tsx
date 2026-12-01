@@ -58,7 +58,7 @@ export function StoryEngine({
   const [holding, setHolding] = useState(false);
   const [manualPaused, setManualPaused] = useState(false);
   const [slidePaused, setSlidePaused] = useState(false);
-  const [soundIdx, setSoundIdx] = useState(0);
+  const [soundIdx, setSoundIdx] = useState(1);
   const [reduced, setReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -91,8 +91,19 @@ export function StoryEngine({
   }, []);
 
   useEffect(() => {
-    synthRef.current = new AmbientSynth();
-    return () => synthRef.current?.stop();
+    const synth = new AmbientSynth();
+    synthRef.current = synth;
+    synth.setTrack(SOUND_TRACKS[1].id);
+
+    const unlock = () => synth.resumeIfNeeded();
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock);
+
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      synth.stop();
+    };
   }, []);
 
   useLayoutEffect(() => {

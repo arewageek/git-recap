@@ -153,7 +153,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
           color: t.muted,
         }}
       >
-        <span>recap.dev</span>
+        <span>@{data.username}</span>
         <span>{data.bestDay.commits > 0 ? `${data.bestDay.name.toUpperCase()}S` : data.year}</span>
       </div>
     </div>

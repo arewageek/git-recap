@@ -144,7 +144,7 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
           ))}
         </div>
         <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, letterSpacing: '0.14em', color: t.muted }}>
-          RECAP.DEV · {data.year}
+          GITHUB · {data.year}
         </div>
       </div>
     </div>

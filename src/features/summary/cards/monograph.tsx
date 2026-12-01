@@ -182,22 +182,8 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
         </span>
       </div>
 
-      {/* Heatmap + Footer */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <Heatmap calendar={data.calendar} color={t.accent} width={294} gap={1.5} radius={1.2} />
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            color: t.muted,
-          }}
-        >
-          <span>recap.dev</span>
-          <span>{data.year}</span>
-        </div>
-      </div>
+      {/* Heatmap */}
+      <Heatmap calendar={data.calendar} color={t.accent} width={294} gap={1.5} radius={1.2} />
     </div>
   );
 }

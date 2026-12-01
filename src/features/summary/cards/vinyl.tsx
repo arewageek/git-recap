@@ -199,7 +199,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         ))}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '0 4px' }}>
+      <div style={{ padding: '0 4px' }}>
         <Heatmap
           calendar={data.calendar}
           color={t.card === '#F7F5F0' ? t.sleeve : t.sleeve}
@@ -207,18 +207,6 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
           gap={1.5}
           radius={1.1}
         />
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 9.5,
-            color: t.muted,
-          }}
-        >
-          <span>recap.dev</span>
-          <span>{data.year}</span>
-        </div>
       </div>
     </div>
   );

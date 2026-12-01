@@ -46,7 +46,7 @@ export class AmbientSynth {
           ];
 
     const playChord = () => {
-      if (!this.ctx || this.track === 'off') return;
+      if (!this.ctx || this.track === 'off' || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const freqs = chords[this.step % chords.length];
       this.step += 1;
@@ -78,6 +78,13 @@ export class AmbientSynth {
 
     playChord();
     this.timer = window.setInterval(playChord, next === 'tape' ? 2400 : 1850);
+  }
+
+  resumeIfNeeded(): void {
+    if (!this.ctx || this.track === 'off') return;
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => undefined);
+    }
   }
 
   stop(): void {
