@@ -1,17 +1,14 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Layers, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
-import { FEATURED_HANDLES, MOCK_PRESETS } from '../../lib/mock';
-import type { AppTheme, MockPreset, StoryId } from '../../lib/types';
+import type { AppTheme, StoryId } from '../../lib/types';
 
 const HANDLE_REGEX = /^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d])){0,38}$/;
 
 interface LandingProps {
   theme: AppTheme;
   onThemeChange: (theme: AppTheme) => void;
-  preset: MockPreset;
-  onPresetChange: (preset: MockPreset) => void;
   externalError?: string | null;
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
@@ -19,15 +16,12 @@ interface LandingProps {
 export function Landing({
   theme,
   onThemeChange,
-  preset,
-  onPresetChange,
   externalError,
   onLaunch,
 }: LandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
-  const [input, setInput] = useState('arewageek');
+  const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [showPresets, setShowPresets] = useState(false);
 
   useGSAP(
     () => {
@@ -42,10 +36,7 @@ export function Landing({
     { scope: scopeRef },
   );
 
-  const cleanHandle = input.trim().replace(/^@/, '') || 'arewageek';
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const launchInput = (startAt?: StoryId) => {
     const raw = input.trim().replace(/^@/, '');
     if (!raw) {
       setError('Enter a GitHub username first.');
@@ -56,11 +47,13 @@ export function Landing({
       return;
     }
     setError(null);
-    onLaunch(raw);
+    onLaunch(raw, startAt);
   };
 
-  const activePresetLabel =
-    MOCK_PRESETS.find((p) => p.id === preset)?.label ?? 'Standard';
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    launchInput();
+  };
 
   return (
     <MobileShell
@@ -123,28 +116,6 @@ export function Landing({
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowPresets((v) => !v)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '5px 10px',
-                borderRadius: 99,
-                border: showPresets
-                  ? '1px solid #1E6B4B'
-                  : '1px solid rgba(22, 35, 29, 0.14)',
-                backgroundColor: showPresets ? '#E8F0EB' : '#FFFFFF',
-                color: showPresets ? '#1E6B4B' : '#43524B',
-                fontSize: 11,
-                fontWeight: 600,
-              }}
-            >
-              <SlidersHorizontal size={11} />
-              <span>{activePresetLabel}</span>
-            </button>
           </header>
 
           {/* Floating Seamless 2022 Editorial Hero Illustration */}
@@ -249,7 +220,7 @@ export function Landing({
                     setInput(e.target.value);
                     setError(null);
                   }}
-                  placeholder="github-username"
+                  placeholder="arewageek"
                   aria-label="GitHub username"
                   autoCapitalize="off"
                   autoCorrect="off"
@@ -306,7 +277,7 @@ export function Landing({
 
                 <button
                   type="button"
-                  onClick={() => onLaunch(cleanHandle, 'summary')}
+                  onClick={() => launchInput('summary')}
                   title="Skip directly to summary cards"
                   style={{
                     height: 48,
@@ -329,105 +300,6 @@ export function Landing({
               </div>
             </form>
           </div>
-
-          {/* Preset Drawer or Quick Examples */}
-          {showPresets ? (
-            <div
-              style={{
-                borderRadius: 14,
-                backgroundColor: '#E8F0EB',
-                border: '1px solid rgba(30, 107, 75, 0.2)',
-                padding: 12,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  color: '#1E6B4B',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Choose simulation preset
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {MOCK_PRESETS.map((item) => {
-                  const active = item.id === preset;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        onPresetChange(item.id);
-                        setShowPresets(false);
-                      }}
-                      style={{
-                        padding: '5px 10px',
-                        borderRadius: 8,
-                        border: active
-                          ? '1px solid #1E6B4B'
-                          : '1px solid rgba(22, 35, 29, 0.14)',
-                        backgroundColor: active ? '#1E6B4B' : '#FAF8F4',
-                        color: active ? '#FAF8F4' : '#16231D',
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="ed-in"
-              style={{
-                borderTop: '1px solid rgba(22, 35, 29, 0.1)',
-                paddingTop: 14,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: '#6C7A73',
-                }}
-              >
-                <span>Try a profile</span>
-                <span>No sign-in needed</span>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {FEATURED_HANDLES.map((item) => (
-                  <button
-                    key={item.username}
-                    type="button"
-                    onClick={() => onLaunch(item.username)}
-                    style={{
-                      padding: '6px 11px',
-                      borderRadius: 99,
-                      border: '1px solid rgba(22, 35, 29, 0.14)',
-                      backgroundColor: '#FFFFFF',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: '#16231D',
-                    }}
-                  >
-                    @{item.username}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </MobileShell>

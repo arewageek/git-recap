@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://gitchart.arewa.live',
+        target: 'https://gitchart.arewa.live',
         changeOrigin: true,
       },
     },

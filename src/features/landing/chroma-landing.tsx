@@ -1,17 +1,14 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Layers, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
-import { FEATURED_HANDLES, MOCK_PRESETS } from '../../lib/mock';
-import type { AppTheme, MockPreset, StoryId } from '../../lib/types';
+import type { AppTheme, StoryId } from '../../lib/types';
 
 const HANDLE_REGEX = /^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d])){0,38}$/;
 
 interface ChromaLandingProps {
   theme: AppTheme;
   onThemeChange: (next: AppTheme) => void;
-  preset: MockPreset;
-  onPresetChange: (preset: MockPreset) => void;
   externalError?: string | null;
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
@@ -19,15 +16,12 @@ interface ChromaLandingProps {
 export function ChromaLanding({
   theme,
   onThemeChange,
-  preset,
-  onPresetChange,
   externalError,
   onLaunch,
 }: ChromaLandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
-  const [input, setInput] = useState('arewageek');
+  const [input, setInput] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [showPresets, setShowPresets] = useState(false);
 
   useGSAP(
     () => {
@@ -42,10 +36,7 @@ export function ChromaLanding({
     { scope: scopeRef },
   );
 
-  const cleanHandle = input.trim().replace(/^@/, '') || 'arewageek';
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const launchInput = (startAt?: StoryId) => {
     const raw = input.trim().replace(/^@/, '');
     if (!raw) {
       setError('Enter a GitHub username first.');
@@ -56,11 +47,13 @@ export function ChromaLanding({
       return;
     }
     setError(null);
-    onLaunch(raw);
+    onLaunch(raw, startAt);
   };
 
-  const activePresetLabel =
-    MOCK_PRESETS.find((p) => p.id === preset)?.label ?? 'Standard';
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    launchInput();
+  };
 
   return (
     <MobileShell
@@ -147,29 +140,6 @@ export function ChromaLanding({
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowPresets((v) => !v)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '6px 11px',
-                borderRadius: 99,
-                border: 'none',
-                backgroundColor: showPresets
-                  ? '#D6FF38'
-                  : 'rgba(13, 14, 18, 0.28)',
-                color: showPresets ? '#0D0E12' : '#F7F5F0',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 10.5,
-                fontWeight: 600,
-              }}
-            >
-              <SlidersHorizontal size={11} />
-              <span>{activePresetLabel}</span>
-            </button>
           </header>
 
           {/* Unboxed Fluid Hero Typography */}
@@ -268,7 +238,7 @@ export function ChromaLanding({
                   setInput(e.target.value);
                   setError(null);
                 }}
-                placeholder="github-username"
+                placeholder="arewageek"
                 aria-label="GitHub username"
                 autoCapitalize="off"
                 autoCorrect="off"
@@ -326,7 +296,7 @@ export function ChromaLanding({
 
               <button
                 type="button"
-                onClick={() => onLaunch(cleanHandle, 'summary')}
+                onClick={() => launchInput('summary')}
                 className="chroma-body"
                 style={{
                   height: 52,
@@ -347,104 +317,6 @@ export function ChromaLanding({
               </button>
             </div>
           </form>
-
-          {/* Presets or Clean Pill Quick-Handles */}
-          {showPresets ? (
-            <div
-              style={{
-                position: 'relative',
-                zIndex: 2,
-                borderRadius: 18,
-                backgroundColor: 'rgba(13, 14, 18, 0.42)',
-                padding: 14,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10,
-                  letterSpacing: '0.1em',
-                  color: '#D6FF38',
-                }}
-              >
-                SAMPLE DATA PRESET
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {MOCK_PRESETS.map((item) => {
-                  const active = item.id === preset;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        onPresetChange(item.id);
-                        setShowPresets(false);
-                      }}
-                      style={{
-                        padding: '6px 11px',
-                        borderRadius: 99,
-                        border: 'none',
-                        backgroundColor: active
-                          ? '#D6FF38'
-                          : 'rgba(247, 245, 240, 0.14)',
-                        color: active ? '#0D0E12' : '#F7F5F0',
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="ch-in"
-              style={{
-                position: 'relative',
-                zIndex: 2,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10.5,
-                  letterSpacing: '0.08em',
-                  color: 'rgba(247, 245, 240, 0.65)',
-                }}
-              >
-                TRY A PROFILE
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-                {FEATURED_HANDLES.map((item) => (
-                  <button
-                    key={item.username}
-                    type="button"
-                    onClick={() => onLaunch(item.username)}
-                    style={{
-                      padding: '7px 12px',
-                      borderRadius: 99,
-                      border: 'none',
-                      backgroundColor: 'rgba(247, 245, 240, 0.14)',
-                      color: '#F7F5F0',
-                      fontFamily: 'var(--font-chroma)',
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                    }}
-                  >
-                    @{item.username}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </MobileShell>

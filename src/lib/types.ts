@@ -60,15 +60,6 @@ export interface WrappedStats {
 
 export type AppTheme = 'chroma' | 'zen';
 
-export type MockPreset =
-  | 'normal'
-  | 'nostars'
-  | 'nolangs'
-  | 'onelang'
-  | 'big'
-  | 'empty'
-  | 'longname';
-
 export type StoryId =
   | 'loading'
   | 'year'

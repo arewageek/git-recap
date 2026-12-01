@@ -7,37 +7,20 @@ import { StoryEngine } from './features/story/engine';
 import { buildStorySlides } from './features/story/slides';
 import { fetchLiveRecap } from './lib/api';
 import { deriveWrappedStats } from './lib/derive';
-import { generateMockPayload } from './lib/mock';
-import type { AppTheme, MockPreset, StoryId, WrappedStats } from './lib/types';
-
-const VALID_PRESETS = new Set<MockPreset>([
-  'normal',
-  'nostars',
-  'nolangs',
-  'onelang',
-  'big',
-  'empty',
-  'longname',
-]);
+import type { AppTheme, StoryId, WrappedStats } from './lib/types';
 
 function readInitialQuery(): {
   user: string | null;
   slide: StoryId | null;
-  preset: MockPreset;
-  explicitMock: boolean;
   theme: AppTheme;
 } {
   const params = new URLSearchParams(window.location.search);
   const rawUser = params.get('u')?.trim() || null;
   const rawSlide = (params.get('s')?.trim() as StoryId | null) || null;
-  const rawMock = params.get('mock')?.trim() as MockPreset | null;
   const rawVibe = params.get('vibe')?.trim();
-  const hasMock = Boolean(rawMock && VALID_PRESETS.has(rawMock));
   return {
     user: rawUser,
     slide: rawSlide,
-    preset: hasMock && rawMock ? rawMock : 'normal',
-    explicitMock: hasMock,
     theme: rawVibe === 'zen' ? 'zen' : 'chroma',
   };
 }
@@ -45,14 +28,11 @@ function readInitialQuery(): {
 function writeQuery(
   user: string | null,
   slide: StoryId | null,
-  preset: MockPreset,
-  explicitMock: boolean,
   theme: AppTheme,
 ): void {
   const params = new URLSearchParams();
   if (user) params.set('u', user);
   if (user && slide && slide !== 'loading') params.set('s', slide);
-  if (explicitMock || preset !== 'normal') params.set('mock', preset);
   if (theme !== 'chroma') params.set('vibe', theme);
   const qs = params.toString();
   const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -69,17 +49,14 @@ export default function App() {
   const initial = useMemo(() => readInitialQuery(), []);
   const [activeUser, setActiveUser] = useState<string | null>(initial.user);
   const [startSlide, setStartSlide] = useState<StoryId | null>(initial.slide);
-  const [preset, setPreset] = useState<MockPreset>(initial.preset);
-  const [explicitMock, setExplicitMock] = useState(initial.explicitMock);
   const [theme, setTheme] = useState<AppTheme>(initial.theme);
   const [liveData, setLiveData] = useState<LoadedData | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const useMock = explicitMock || preset !== 'normal';
   const requestKey = activeUser ? `${activeUser.toLowerCase()}:2026` : null;
 
   useEffect(() => {
-    if (!activeUser || !requestKey || useMock) return;
+    if (!activeUser || !requestKey) return;
 
     const controller = new AbortController();
 
@@ -100,62 +77,44 @@ export default function App() {
         setFetchError(message);
         setActiveUser(null);
         setStartSlide(null);
-        writeQuery(null, null, preset, explicitMock, theme);
+        writeQuery(null, null, theme);
       });
 
     return () => {
       controller.abort();
     };
-  }, [activeUser, requestKey, useMock, preset, explicitMock, theme]);
+  }, [activeUser, requestKey, theme]);
 
-  const session = useMemo(() => {
-    if (!activeUser) return null;
-    if (useMock) {
-      const current = deriveWrappedStats(generateMockPayload(activeUser, 2026, preset));
-      const previous = deriveWrappedStats(generateMockPayload(activeUser, 2025, preset));
-      const slides =
-        theme === 'chroma' ? buildChromaSlides(current) : buildStorySlides(current);
-      return { current, previous, slides };
-    }
-    if (!liveData || liveData.key !== requestKey) return null;
-    const slides =
-      theme === 'chroma'
-        ? buildChromaSlides(liveData.current)
-        : buildStorySlides(liveData.current);
-    return { current: liveData.current, previous: liveData.previous, slides };
-  }, [activeUser, useMock, preset, theme, liveData, requestKey]);
+  const currentStats = liveData && liveData.key === requestKey ? liveData.current : null;
+  const previousStats = liveData && liveData.key === requestKey ? liveData.previous : null;
+
+  const slides = useMemo(() => {
+    if (!currentStats) return null;
+    return theme === 'chroma'
+      ? buildChromaSlides(currentStats)
+      : buildStorySlides(currentStats);
+  }, [currentStats, theme]);
 
   const handleLaunch = useCallback(
     (username: string, jumpTo?: StoryId) => {
       setFetchError(null);
       setStartSlide(jumpTo ?? null);
       setActiveUser(username);
-      writeQuery(username, jumpTo ?? null, preset, explicitMock, theme);
+      writeQuery(username, jumpTo ?? null, theme);
     },
-    [preset, explicitMock, theme],
+    [theme],
   );
 
   const handleExit = useCallback(() => {
     setFetchError(null);
     setActiveUser(null);
     setStartSlide(null);
-    writeQuery(null, null, preset, explicitMock, theme);
-  }, [preset, explicitMock, theme]);
+    writeQuery(null, null, theme);
+  }, [theme]);
 
   const handleStoryChange = useCallback(
     (id: StoryId) => {
-      if (activeUser) writeQuery(activeUser, id, preset, explicitMock, theme);
-    },
-    [activeUser, preset, explicitMock, theme],
-  );
-
-  const handlePresetChange = useCallback(
-    (nextPreset: MockPreset) => {
-      const nextExplicit = nextPreset !== 'normal';
-      setPreset(nextPreset);
-      setExplicitMock(nextExplicit);
-      setFetchError(null);
-      writeQuery(activeUser, null, nextPreset, nextExplicit, theme);
+      if (activeUser) writeQuery(activeUser, id, theme);
     },
     [activeUser, theme],
   );
@@ -163,13 +122,12 @@ export default function App() {
   const handleThemeChange = useCallback(
     (nextTheme: AppTheme) => {
       setTheme(nextTheme);
-      writeQuery(activeUser, null, preset, explicitMock, nextTheme);
+      writeQuery(activeUser, null, nextTheme);
     },
-    [activeUser, preset, explicitMock],
+    [activeUser],
   );
 
-  // Fetching live GitHub data
-  if (activeUser && !useMock && !session) {
+  if (activeUser && (!currentStats || !slides)) {
     const isChroma = theme === 'chroma';
     return (
       <MobileShell
@@ -246,15 +204,15 @@ export default function App() {
     );
   }
 
-  if (session) {
+  if (activeUser && currentStats && slides) {
     return (
       <StoryEngine
-        key={`${activeUser}:${preset}:${theme}:${useMock ? 'mock' : 'live'}`}
-        slides={session.slides}
+        key={`${activeUser}:${theme}`}
+        slides={slides}
         initialSlideId={startSlide}
         darkDesk={theme === 'chroma'}
-        data={session.current}
-        previous={session.previous}
+        data={currentStats}
+        previous={previousStats}
         onStoryChange={handleStoryChange}
         onExit={handleExit}
       />
@@ -266,8 +224,6 @@ export default function App() {
       <ChromaLanding
         theme={theme}
         onThemeChange={handleThemeChange}
-        preset={preset}
-        onPresetChange={handlePresetChange}
         externalError={fetchError}
         onLaunch={handleLaunch}
       />
@@ -278,8 +234,6 @@ export default function App() {
     <Landing
       theme={theme}
       onThemeChange={handleThemeChange}
-      preset={preset}
-      onPresetChange={handlePresetChange}
       externalError={fetchError}
       onLaunch={handleLaunch}
     />
