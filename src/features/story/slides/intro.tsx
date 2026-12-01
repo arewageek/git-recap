@@ -142,8 +142,8 @@ export function IntroSlide() {
           }}
         >
           {data.totalCommits > 0
-            ? 'You shipped a lot of thoughtful work this year. Let’s walk through the highlights.'
-            : `A quiet ${data.year} on GitHub so far — let’s take a quick look anyway.`}
+            ? 'Here is what you built this year.'
+            : `No commits yet in ${data.year}, but let’s take a look anyway.`}
         </p>
       </div>
 

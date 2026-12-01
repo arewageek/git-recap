@@ -72,8 +72,8 @@ export function StarsSlide() {
           05 · TOTAL STARS · ALL TIME
         </span>
         <PhraseRoller
-          phrases={['Good work leaves a mark.', 'Across your repositories:']}
-          finalText="People bookmarked what you built."
+          phrases={['Across your public repos…', 'Total stars earned:']}
+          finalText="People starred your work."
           paused={paused}
           color={ink}
           revealAt={1.45}

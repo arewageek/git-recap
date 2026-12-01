@@ -73,11 +73,11 @@ export function StreakSlide() {
           01 · LONGEST STREAK
         </span>
         <PhraseRoller
-          phrases={['Quiet consistency builds momentum.', 'Your longest daily run:']}
+          phrases={['Day after day.', 'Your longest run:']}
           finalText={
             streak > 0
-              ? 'You showed up every single day for'
-              : 'Every streak begins with day one.'
+              ? 'You pushed code every day for'
+              : 'No streak yet this year.'
           }
           paused={paused}
           color={ink}

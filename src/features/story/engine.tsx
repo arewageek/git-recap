@@ -21,6 +21,7 @@ import type { StorySlideConfig } from './context';
 interface StoryEngineProps {
   slides: StorySlideConfig[];
   initialSlideId?: StoryId | null;
+  darkDesk?: boolean;
   data: WrappedStats;
   previous: WrappedStats | null;
   onStoryChange?: (id: StoryId) => void;
@@ -30,6 +31,7 @@ interface StoryEngineProps {
 export function StoryEngine({
   slides,
   initialSlideId,
+  darkDesk = false,
   data,
   previous,
   onStoryChange,
@@ -351,7 +353,11 @@ export function StoryEngine({
         position: 'fixed',
         inset: 0,
         height: '100dvh',
-        backgroundColor: layout.desktop ? 'var(--desk)' : current.bg,
+        backgroundColor: layout.desktop
+          ? darkDesk
+            ? '#0C0C0C'
+            : 'var(--desk)'
+          : current.bg,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

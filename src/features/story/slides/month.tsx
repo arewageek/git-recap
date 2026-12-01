@@ -71,11 +71,11 @@ export function MonthSlide() {
           03 · PEAK MONTH
         </span>
         <PhraseRoller
-          phrases={['Every year has a breakout season.', 'Your busiest month was:']}
+          phrases={['Looking at all 12 months…', 'Your busiest month was']}
           finalText={
             hasActivity
               ? `${data.bestMonth.commits.toLocaleString('en-US')} commits in ${data.bestMonth.daysInMonth} days.`
-              : `No peak month in ${data.year} yet.`
+              : `No commits yet in ${data.year}.`
           }
           paused={paused}
           color={ink}
