@@ -58,6 +58,8 @@ export interface WrappedStats {
   power: string;
 }
 
+export type AppTheme = 'editorial' | 'poster';
+
 export type MockPreset =
   | 'normal'
   | 'nostars'

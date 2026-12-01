@@ -10,9 +10,17 @@
   --terracotta: #d95d39;
   --desk: #e9e4da;
 
+  /* Gallery Poster / Swiss-Street Collage palette */
+  --asphalt: #0f0f10;
+  --concrete: #f2efe9;
+  --vermilion: #e5391a;
+  --klein: #002fa7;
+  --cadmium: #f7c600;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-poster: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
 }
 
 *,
