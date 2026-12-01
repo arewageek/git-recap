@@ -12,6 +12,7 @@ interface LandingProps {
   onThemeChange: (theme: AppTheme) => void;
   preset: MockPreset;
   onPresetChange: (preset: MockPreset) => void;
+  externalError?: string | null;
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
 
@@ -20,6 +21,7 @@ export function Landing({
   onThemeChange,
   preset,
   onPresetChange,
+  externalError,
   onLaunch,
 }: LandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -265,7 +267,7 @@ export function Landing({
                 />
               </label>
 
-              {error && (
+              {(error || externalError) && (
                 <div
                   role="alert"
                   style={{
@@ -275,7 +277,7 @@ export function Landing({
                     paddingLeft: 4,
                   }}
                 >
-                  {error}
+                  {error || externalError}
                 </div>
               )}
 

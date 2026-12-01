@@ -12,6 +12,7 @@ interface ChromaLandingProps {
   onThemeChange: (next: AppTheme) => void;
   preset: MockPreset;
   onPresetChange: (preset: MockPreset) => void;
+  externalError?: string | null;
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
 
@@ -20,6 +21,7 @@ export function ChromaLanding({
   onThemeChange,
   preset,
   onPresetChange,
+  externalError,
   onLaunch,
 }: ChromaLandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -285,7 +287,7 @@ export function ChromaLanding({
               />
             </label>
 
-            {error && (
+            {(error || externalError) && (
               <div
                 role="alert"
                 style={{
@@ -295,7 +297,7 @@ export function ChromaLanding({
                   paddingLeft: 8,
                 }}
               >
-                {error}
+                {error || externalError}
               </div>
             )}
 
