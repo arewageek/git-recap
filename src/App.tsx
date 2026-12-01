@@ -56,6 +56,12 @@ export default function App() {
   const requestKey = activeUser ? `${activeUser.toLowerCase()}:2026` : null;
 
   useEffect(() => {
+    document.title = activeUser
+      ? `@${activeUser} — Git Recap 2026`
+      : 'Git Recap 2026 — Your Year on GitHub';
+  }, [activeUser]);
+
+  useEffect(() => {
     if (!activeUser || !requestKey) return;
 
     const controller = new AbortController();
