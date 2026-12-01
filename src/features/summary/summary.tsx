@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Palette,
   RotateCcw,
   Share2,
 } from 'lucide-react';
@@ -17,19 +18,10 @@ import type { ExportFormat } from '../../lib/types';
 import { useStage } from '../story/context';
 import { SUMMARY_CARDS } from './cards';
 import { CompareSheet } from './components/compare-sheet';
+import { CustomizeSheet } from './components/customize-sheet';
 import { ExportFrame } from './components/export-frame';
 import { SaveSheet } from './components/save-sheet';
 import { ShareSheet } from './components/share-sheet';
-
-const CONFETTI = Array.from({ length: 20 }, (_, i) => ({
-  id: i,
-  left: 18 + ((i * 39) % 354),
-  size: 7 + (i % 3) * 3,
-  color: ['#1E6B4B', '#D95D39', '#F5EBD6', '#E8F0EB', '#FAF8F4'][i % 5],
-  delay: (i % 6) * 0.08,
-  duration: 1.5 + (i % 4) * 0.24,
-  spin: (i % 2 === 0 ? 1 : -1) * (160 + (i % 4) * 80),
-}));
 
 export function SummarySlide() {
   const { data, previous, height, replay, exitToLanding, setSlidePaused } =
@@ -52,7 +44,9 @@ export function SummarySlide() {
     key: number;
   } | null>(null);
 
-  const [sheet, setSheet] = useState<'save' | 'share' | 'compare' | null>(null);
+  const [sheet, setSheet] = useState<
+    'customize' | 'save' | 'share' | 'compare' | null
+  >(null);
   const [format, setFormat] = useState<ExportFormat>(EXPORT_FORMATS[0]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,6 +55,7 @@ export function SummarySlide() {
   const count = SUMMARY_CARDS.length;
   const activeDef = SUMMARY_CARDS[cardIdx];
   const activeTheme = themes[cardIdx] ?? 0;
+  const activeSwatch = activeDef.themes[activeTheme]?.swatch ?? '#FAF8F4';
 
   useEffect(() => {
     setSlidePaused(sheet !== null);
@@ -69,32 +64,19 @@ export function SummarySlide() {
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(null), 3200);
+    const t = window.setTimeout(() => setNotice(null), 3000);
     return () => window.clearTimeout(t);
   }, [notice]);
 
   useGSAP(
     () => {
       gsap.from('.sum-el', {
-        y: 18,
+        y: 16,
         autoAlpha: 0,
-        duration: 0.48,
+        duration: 0.45,
         stagger: 0.06,
         ease: MOTION.easeOut,
       });
-
-      gsap.fromTo(
-        '.confetti-bit',
-        { y: -24, rotation: 0, autoAlpha: 1 },
-        {
-          y: height + 24,
-          rotation: (i: number) => CONFETTI[i].spin,
-          autoAlpha: 0,
-          duration: (i: number) => CONFETTI[i].duration,
-          delay: (i: number) => 0.22 + CONFETTI[i].delay,
-          ease: 'power1.in',
-        },
-      );
     },
     { scope: scopeRef },
   );
@@ -107,7 +89,7 @@ export function SummarySlide() {
         { clipPath: `circle(0px at ${wipeState.x}px ${wipeState.y}px)` },
         {
           clipPath: `circle(780px at ${wipeState.x}px ${wipeState.y}px)`,
-          duration: 0.46,
+          duration: 0.44,
           ease: MOTION.easeOut,
           onComplete: () => setWipeState(null),
         },
@@ -165,19 +147,19 @@ export function SummarySlide() {
       const blob = await getPngBlob();
       const filename = `recap-${data.username}-${data.year}-${activeDef.id}-${format.id}.png`;
       triggerBlobDownload(blob, filename);
-      setNotice(`${format.label} PNG saved`);
+      setNotice('Image saved');
       setSheet(null);
     } catch {
-      setNotice('Could not export image. Try again.');
+      setNotice('Could not save image');
     } finally {
       setBusy(false);
     }
   };
 
-  const cardScale = Math.min(0.79, (height - 304) / 608);
-  const scaledW = 342 * cardScale;
+  // Generous card scale (~0.94) so the card is the true hero, not squashed
+  const cardScale = Math.min(0.95, (height - 178) / 608);
   const scaledH = 608 * cardScale;
-  const stepX = scaledW * 0.88 + 18;
+  const CardComp = activeDef.Card;
 
   return (
     <div
@@ -185,53 +167,79 @@ export function SummarySlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '32px 0 26px',
+        padding: '28px 20px 22px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         overflow: 'hidden',
       }}
     >
-      {/* Celebratory Confetti */}
-      <div
-        aria-hidden="true"
-        style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 3 }}
-      >
-        {CONFETTI.map((bit) => (
-          <div
-            key={bit.id}
-            className="confetti-bit"
-            style={{
-              position: 'absolute',
-              left: bit.left,
-              top: 0,
-              width: bit.size,
-              height: bit.size * 0.65,
-              borderRadius: 2,
-              backgroundColor: bit.color,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Top Bar */}
+      {/* Clean Top Utility Header */}
       <div
         className="sum-el"
+        data-no-nav="true"
         style={{
-          padding: '0 24px',
           display: 'flex',
-          justifyContent: 'space-between',
           alignItems: 'center',
-          fontSize: 11.5,
+          justifyContent: 'space-between',
+          fontSize: 12,
           fontWeight: 600,
-          zIndex: 5,
+          color: 'rgba(250, 248, 244, 0.85)',
         }}
       >
-        <span style={{ color: '#FAF8F4' }}>{activeDef.label} card</span>
-        <span style={{ color: '#F5EBD6' }}>{notice ?? 'Swipe to switch style'}</span>
+        <button
+          type="button"
+          onClick={replay}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            padding: '4px 0',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 5,
+          }}
+        >
+          <RotateCcw size={13} />
+          <span>Replay</span>
+        </button>
+
+        {notice ? (
+          <span style={{ color: '#F5EBD6' }}>{notice}</span>
+        ) : previous ? (
+          <button
+            type="button"
+            onClick={() => setSheet('compare')}
+            style={{
+              padding: '4px 10px',
+              borderRadius: 99,
+              border: '1px solid rgba(250, 248, 244, 0.22)',
+              backgroundColor: 'rgba(250, 248, 244, 0.08)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 11.5,
+              fontWeight: 600,
+            }}
+          >
+            <ArrowLeftRight size={11} />
+            <span>vs {previous.year}</span>
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          onClick={exitToLanding}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            padding: '4px 0',
+          }}
+        >
+          New user
+        </button>
       </div>
 
-      {/* Swipeable 5-Card Carousel */}
+      {/* Full-Prominence Focal Card Stage */}
       <div
         className="sum-el"
         data-no-nav="true"
@@ -249,63 +257,48 @@ export function SummarySlide() {
           position: 'relative',
           height: scaledH,
           width: '100%',
-          zIndex: 4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           cursor: 'grab',
         }}
       >
-        {SUMMARY_CARDS.map((def, idx) => {
-          let offset = ((idx - cardIdx) % count + count) % count;
-          if (offset > count / 2) offset -= count;
-          const isCenter = offset === 0;
-          const CardComp = def.Card;
-          const cardTheme = themes[idx] ?? 0;
+        <div
+          ref={activeCardRef}
+          style={{
+            width: 342,
+            height: 608,
+            transform: `scale(${cardScale})`,
+            transformOrigin: 'center center',
+            position: 'relative',
+            flexShrink: 0,
+            boxShadow: '0 22px 54px rgba(0, 0, 0, 0.38)',
+            borderRadius: 18,
+          }}
+        >
+          <CardComp
+            data={data}
+            avatar={data.avatarUrl}
+            themeIndex={wipeState ? wipeState.fromTheme : activeTheme}
+          />
 
-          return (
+          {wipeState && (
             <div
-              key={def.id}
-              ref={isCenter ? activeCardRef : undefined}
-              onClick={isCenter ? undefined : () => selectCard(idx)}
+              ref={wipeRef}
               style={{
                 position: 'absolute',
-                left: '50%',
-                top: 0,
-                width: 342,
-                height: 608,
-                marginLeft: -171,
-                transformOrigin: 'top center',
-                transform: `translate3d(${offset * stepX}px, ${isCenter ? 0 : scaledH * 0.08}px, 0) scale(${isCenter ? cardScale : cardScale * 0.82})`,
-                opacity: isCenter ? 1 : Math.abs(offset) === 1 ? 0.36 : 0,
-                pointerEvents: Math.abs(offset) > 1 ? 'none' : 'auto',
-                transition: 'transform 380ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease',
-                zIndex: isCenter ? 3 : 1,
-                cursor: isCenter ? 'grab' : 'pointer',
+                inset: 0,
+                pointerEvents: 'none',
               }}
             >
               <CardComp
                 data={data}
                 avatar={data.avatarUrl}
-                themeIndex={isCenter && wipeState ? wipeState.fromTheme : cardTheme}
+                themeIndex={activeTheme}
               />
-
-              {isCenter && wipeState && (
-                <div
-                  ref={wipeRef}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <CardComp
-                    data={data}
-                    avatar={data.avatarUrl}
-                    themeIndex={cardTheme}
-                  />
-                </div>
-              )}
             </div>
-          );
-        })}
+          )}
+        </div>
 
         <button
           type="button"
@@ -313,236 +306,132 @@ export function SummarySlide() {
           onClick={() => selectCard(cardIdx - 1)}
           style={{
             position: 'absolute',
-            left: 12,
+            left: -4,
             top: '50%',
             transform: 'translateY(-50%)',
             width: 30,
             height: 30,
             borderRadius: 99,
-            border: '1px solid rgba(250, 248, 244, 0.25)',
-            backgroundColor: 'rgba(22, 35, 29, 0.78)',
+            border: '1px solid rgba(250, 248, 244, 0.22)',
+            backgroundColor: 'rgba(15, 15, 16, 0.72)',
             color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 6,
           }}
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={15} />
         </button>
+
         <button
           type="button"
           aria-label="Next card style"
           onClick={() => selectCard(cardIdx + 1)}
           style={{
             position: 'absolute',
-            right: 12,
+            right: -4,
             top: '50%',
             transform: 'translateY(-50%)',
             width: 30,
             height: 30,
             borderRadius: 99,
-            border: '1px solid rgba(250, 248, 244, 0.25)',
-            backgroundColor: 'rgba(22, 35, 29, 0.78)',
+            border: '1px solid rgba(250, 248, 244, 0.22)',
+            backgroundColor: 'rgba(15, 15, 16, 0.72)',
             color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 6,
           }}
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={15} />
         </button>
       </div>
 
-      {/* Comfortable Controls Dock — Generous 24px Horizontal Margins */}
+      {/* Single Uncluttered 3-Action Floating Dock */}
       <div
         className="sum-el"
         data-no-nav="true"
         style={{
-          padding: '0 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14,
-          zIndex: 6,
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr 1fr',
+          gap: 8,
+          padding: 6,
+          borderRadius: 16,
+          backgroundColor: 'rgba(250, 248, 244, 0.08)',
+          border: '1px solid rgba(250, 248, 244, 0.14)',
         }}
       >
-        {/* Clean Style Switcher Pills */}
-        <div
+        <button
+          type="button"
+          onClick={() => setSheet('customize')}
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
-            gap: 5,
-            padding: 3,
-            borderRadius: 99,
-            backgroundColor: 'rgba(250, 248, 244, 0.08)',
-          }}
-        >
-          {SUMMARY_CARDS.map((def, idx) => {
-            const active = idx === cardIdx;
-            return (
-              <button
-                key={def.id}
-                type="button"
-                onClick={() => selectCard(idx)}
-                style={{
-                  padding: '6px 4px',
-                  borderRadius: 99,
-                  border: 'none',
-                  backgroundColor: active ? '#FAF8F4' : 'transparent',
-                  color: active ? '#16231D' : 'rgba(250, 248, 244, 0.72)',
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {def.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 5 Colorway Swatches */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-          {activeDef.themes.map((theme, idx) => {
-            const active = idx === activeTheme;
-            return (
-              <button
-                key={theme.name}
-                type="button"
-                aria-label={`${theme.name} palette`}
-                aria-pressed={active}
-                onClick={(e) => selectTheme(idx, e.currentTarget)}
-                style={{
-                  position: 'relative',
-                  width: 26,
-                  height: 26,
-                  borderRadius: 99,
-                  backgroundColor: theme.swatch,
-                  border: '1.5px solid rgba(250, 248, 244, 0.45)',
-                  padding: 0,
-                }}
-              >
-                {active && (
-                  <span
-                    style={{
-                      position: 'absolute',
-                      inset: -5,
-                      borderRadius: 99,
-                      border: '2px solid #F5EBD6',
-                    }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Primary Actions */}
-        <div style={{ display: 'flex', gap: 10 }}>
-          <button
-            type="button"
-            onClick={() => setSheet('share')}
-            style={{
-              flex: 1,
-              height: 48,
-              borderRadius: 14,
-              border: 'none',
-              backgroundColor: '#FAF8F4',
-              color: '#16231D',
-              fontWeight: 700,
-              fontSize: 14.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-            }}
-          >
-            <Share2 size={15} />
-            <span>Share</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSheet('save')}
-            style={{
-              flex: 1,
-              height: 48,
-              borderRadius: 14,
-              border: '1.5px solid rgba(250, 248, 244, 0.42)',
-              backgroundColor: 'transparent',
-              color: '#FAF8F4',
-              fontWeight: 700,
-              fontSize: 14.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 7,
-            }}
-          >
-            <Download size={15} />
-            <span>Save PNG</span>
-          </button>
-        </div>
-
-        {/* Utility Row */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: 11.5,
+            height: 44,
+            borderRadius: 11,
+            border: 'none',
+            backgroundColor: 'transparent',
+            color: '#FAF8F4',
             fontWeight: 600,
-            color: 'rgba(250, 248, 244, 0.78)',
+            fontSize: 13.5,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 7,
           }}
         >
-          <button
-            type="button"
-            onClick={replay}
+          <span
             style={{
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
+              width: 12,
+              height: 12,
+              borderRadius: 99,
+              backgroundColor: activeSwatch,
+              border: '1.5px solid rgba(250,248,244,0.7)',
             }}
-          >
-            <RotateCcw size={12} />
-            <span>Replay</span>
-          </button>
+          />
+          <Palette size={14} style={{ display: 'none' }} />
+          <span>Style</span>
+        </button>
 
-          {previous && (
-            <button
-              type="button"
-              onClick={() => setSheet('compare')}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                padding: 0,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                color: '#F5EBD6',
-              }}
-            >
-              <ArrowLeftRight size={12} />
-              <span>You vs {previous.year}</span>
-            </button>
-          )}
+        <button
+          type="button"
+          onClick={() => setSheet('save')}
+          style={{
+            height: 44,
+            borderRadius: 11,
+            border: 'none',
+            backgroundColor: 'rgba(250, 248, 244, 0.12)',
+            color: '#FAF8F4',
+            fontWeight: 600,
+            fontSize: 13.5,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+          }}
+        >
+          <Download size={14} />
+          <span>Save</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={exitToLanding}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-            }}
-          >
-            New user →
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setSheet('share')}
+          style={{
+            height: 44,
+            borderRadius: 11,
+            border: 'none',
+            backgroundColor: '#FAF8F4',
+            color: '#16231D',
+            fontWeight: 700,
+            fontSize: 13.5,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+          }}
+        >
+          <Share2 size={14} />
+          <span>Share</span>
+        </button>
       </div>
 
       {/* Off-Screen Stage for PNG Export */}
@@ -567,6 +456,17 @@ export function SummarySlide() {
           />
         </div>
       </div>
+
+      {sheet === 'customize' && (
+        <CustomizeSheet
+          cards={SUMMARY_CARDS}
+          activeCardIdx={cardIdx}
+          activeThemeIdx={activeTheme}
+          onSelectCard={selectCard}
+          onSelectTheme={selectTheme}
+          onClose={() => setSheet(null)}
+        />
+      )}
 
       {sheet === 'compare' && previous && (
         <CompareSheet
