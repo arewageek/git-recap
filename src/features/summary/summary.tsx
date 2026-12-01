@@ -7,6 +7,7 @@ import {
   Palette,
   RotateCcw,
   Share2,
+  Star,
 } from 'lucide-react';
 import {
   EXPORT_FORMATS,
@@ -14,6 +15,7 @@ import {
   triggerBlobDownload,
 } from '../../lib/export';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
+import { GITHUB_REPO_URL } from '../../lib/repo';
 import type { ExportFormat } from '../../lib/types';
 import { useStage } from '../story/context';
 import { SUMMARY_CARDS } from './cards';
@@ -49,7 +51,7 @@ export function SummarySlide() {
   >(null);
   const [format, setFormat] = useState<ExportFormat>(EXPORT_FORMATS[0]);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; showStar?: boolean } | null>(null);
   const dragStartRef = useRef<number | null>(null);
 
   const count = SUMMARY_CARDS.length;
@@ -64,7 +66,8 @@ export function SummarySlide() {
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(null), 3000);
+    const ms = notice.showStar ? 6500 : 3000;
+    const t = window.setTimeout(() => setNotice(null), ms);
     return () => window.clearTimeout(t);
   }, [notice]);
 
@@ -147,10 +150,10 @@ export function SummarySlide() {
       const blob = await getPngBlob();
       const filename = `recap-${data.username}-${data.year}-${activeDef.id}-${format.id}.png`;
       triggerBlobDownload(blob, filename);
-      setNotice('Image saved');
+      setNotice({ text: 'Saved', showStar: true });
       setSheet(null);
     } catch {
-      setNotice('Could not save image');
+      setNotice({ text: 'Could not save image' });
     } finally {
       setBusy(false);
     }
@@ -204,7 +207,31 @@ export function SummarySlide() {
         </button>
 
         {notice ? (
-          <span style={{ color: '#F5EBD6' }}>{notice}</span>
+          notice.showStar ? (
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                padding: '4px 10px',
+                borderRadius: 99,
+                backgroundColor: '#D6FF38',
+                color: '#0D0E12',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                fontSize: 11.5,
+                fontWeight: 800,
+              }}
+            >
+              <span>{notice.text} ·</span>
+              <Star size={11} fill="#0D0E12" color="#0D0E12" />
+              <span>Star on GitHub</span>
+            </a>
+          ) : (
+            <span style={{ color: '#F5EBD6' }}>{notice.text}</span>
+          )
         ) : previous ? (
           <button
             type="button"

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers, Star } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
+import { GITHUB_REPO_URL } from '../../lib/repo';
 import type { AppTheme, StoryId } from '../../lib/types';
 
 const HANDLE_REGEX = /^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d])){0,38}$/;
@@ -116,6 +117,30 @@ export function Landing({
                 );
               })}
             </div>
+
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star Git Recap on GitHub"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 11px',
+                borderRadius: 99,
+                border: '1px solid rgba(22, 35, 29, 0.14)',
+                backgroundColor: '#FFFFFF',
+                color: '#16231D',
+                textDecoration: 'none',
+                fontSize: 11.5,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Star size={12} fill="#E59A1A" color="#E59A1A" />
+              <span>Star on GitHub</span>
+            </a>
           </header>
 
           {/* Floating Seamless 2022 Editorial Hero Illustration */}

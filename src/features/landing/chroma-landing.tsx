@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers, Star } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
+import { GITHUB_REPO_URL } from '../../lib/repo';
 import type { AppTheme, StoryId } from '../../lib/types';
 
 const HANDLE_REGEX = /^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d])){0,38}$/;
@@ -140,6 +141,30 @@ export function ChromaLanding({
                 );
               })}
             </div>
+
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star Git Recap on GitHub"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 12px',
+                borderRadius: 99,
+                backgroundColor: 'rgba(13, 14, 18, 0.3)',
+                color: '#F7F5F0',
+                textDecoration: 'none',
+                fontFamily: 'var(--font-chroma)',
+                fontSize: 11.5,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <Star size={12} fill="#D6FF38" color="#D6FF38" />
+              <span>Star on GitHub</span>
+            </a>
           </header>
 
           {/* Unboxed Fluid Hero Typography */}

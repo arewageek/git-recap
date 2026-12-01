@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Check, Copy, Link2, X } from 'lucide-react';
+import { StarBanner } from '../../../components/star-banner';
 import { copyTextToClipboard } from '../../../lib/export';
 import { gsap, MOTION, useGSAP } from '../../../lib/gsap';
 import type { WrappedStats } from '../../../lib/types';
@@ -214,6 +215,8 @@ export function ShareSheet({ data, themeIndex, onClose }: ShareSheetProps) {
             </button>
           </div>
         </div>
+
+        <StarBanner />
       </div>
     </div>
   );

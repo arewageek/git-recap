@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Download, X } from 'lucide-react';
+import { StarBanner } from '../../../components/star-banner';
 import { EXPORT_FORMATS } from '../../../lib/export';
 import { gsap, MOTION, useGSAP } from '../../../lib/gsap';
 import type {
@@ -203,6 +204,8 @@ export function SaveSheet({
           <Download size={16} />
           <span>{busy ? 'Rendering PNG...' : `Download ${format.label} PNG`}</span>
         </button>
+
+        <StarBanner />
       </div>
     </div>
   );
