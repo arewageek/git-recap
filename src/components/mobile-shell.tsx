@@ -37,11 +37,19 @@ export function computeMobileLayout(w: number, h: number): MobileLayout {
 
 interface MobileShellProps {
   bg: string;
+  deskBg?: string;
+  darkDesk?: boolean;
   children: (layout: MobileLayout) => ReactNode;
   footerHint?: string;
 }
 
-export function MobileShell({ bg, children, footerHint }: MobileShellProps) {
+export function MobileShell({
+  bg,
+  deskBg,
+  darkDesk = false,
+  children,
+  footerHint,
+}: MobileShellProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<MobileLayout>(() =>
     computeMobileLayout(window.innerWidth, window.innerHeight),
@@ -65,7 +73,7 @@ export function MobileShell({ bg, children, footerHint }: MobileShellProps) {
         position: 'fixed',
         inset: 0,
         height: '100dvh',
-        backgroundColor: layout.desktop ? 'var(--desk)' : bg,
+        backgroundColor: layout.desktop ? (deskBg ?? 'var(--desk)') : bg,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -77,11 +85,13 @@ export function MobileShell({ bg, children, footerHint }: MobileShellProps) {
           position: 'relative',
           width: layout.frameW,
           height: layout.frameH,
-          borderRadius: layout.desktop ? 32 * layout.scale : 0,
+          borderRadius: layout.desktop ? (darkDesk ? 18 : 32) * layout.scale : 0,
           overflow: 'hidden',
           backgroundColor: bg,
           boxShadow: layout.desktop
-            ? '0 24px 70px rgba(22, 35, 29, 0.14), 0 0 0 1px rgba(22, 35, 29, 0.09)'
+            ? darkDesk
+              ? '0 28px 90px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(217, 255, 0, 0.35)'
+              : '0 24px 70px rgba(22, 35, 29, 0.14), 0 0 0 1px rgba(22, 35, 29, 0.09)'
             : 'none',
         }}
       >
@@ -112,7 +122,9 @@ export function MobileShell({ bg, children, footerHint }: MobileShellProps) {
             fontFamily: 'var(--font-mono)',
             fontSize: 10.5,
             letterSpacing: '0.06em',
-            color: 'rgba(22, 35, 29, 0.48)',
+            color: darkDesk
+              ? 'rgba(239, 236, 230, 0.45)'
+              : 'rgba(22, 35, 29, 0.48)',
             whiteSpace: 'nowrap',
           }}
         >
