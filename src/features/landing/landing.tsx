@@ -3,17 +3,25 @@ import { ArrowRight, Layers, SlidersHorizontal } from 'lucide-react';
 import { MobileShell } from '../../components/mobile-shell';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
 import { FEATURED_HANDLES, MOCK_PRESETS } from '../../lib/mock';
-import type { MockPreset, StoryId } from '../../lib/types';
+import type { AppTheme, MockPreset, StoryId } from '../../lib/types';
 
 const HANDLE_REGEX = /^[a-zA-Z\d](?:[a-zA-Z\d]|-(?=[a-zA-Z\d])){0,38}$/;
 
 interface LandingProps {
+  theme: AppTheme;
+  onThemeChange: (theme: AppTheme) => void;
   preset: MockPreset;
   onPresetChange: (preset: MockPreset) => void;
   onLaunch: (username: string, startAt?: StoryId) => void;
 }
 
-export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
+export function Landing({
+  theme,
+  onThemeChange,
+  preset,
+  onPresetChange,
+  onLaunch,
+}: LandingProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState('arewageek');
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +63,7 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
   return (
     <MobileShell
       bg="#FAF8F4"
-      footerHint="Recap · 2026 Annual Edition (Simulation Mode)"
+      footerHint="Recap 2026 · Preview with sample data"
     >
       {() => (
         <div
@@ -71,42 +79,47 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
             color: '#16231D',
           }}
         >
-          {/* Quiet Editorial Header */}
+          {/* Header + Theme Switcher */}
           <header
             className="ed-in"
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: 8,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: 99,
-                  backgroundColor: '#1E6B4B',
-                }}
-              />
-              <span
-                style={{
-                  fontWeight: 800,
-                  fontSize: 15,
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                Recap
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 10.5,
-                  color: '#6C7A73',
-                }}
-              >
-                2026
-              </span>
+            <div
+              style={{
+                display: 'inline-flex',
+                padding: 2,
+                borderRadius: 99,
+                border: '1px solid rgba(22, 35, 29, 0.14)',
+                backgroundColor: '#FFFFFF',
+                gap: 2,
+              }}
+            >
+              {(['editorial', 'poster'] as AppTheme[]).map((t) => {
+                const active = t === theme;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => onThemeChange(t)}
+                    style={{
+                      padding: '4px 10px',
+                      borderRadius: 99,
+                      border: 'none',
+                      backgroundColor: active ? '#16231D' : 'transparent',
+                      color: active ? '#FAF8F4' : '#43524B',
+                      fontSize: 11,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {t === 'editorial' ? 'Editorial' : 'Poster'}
+                  </button>
+                );
+              })}
             </div>
 
             <button
@@ -144,12 +157,12 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
           >
             <img
               src="/illustrations/hero.png"
-              alt="Open developer journal with green commit leaves and a warm coffee cup"
+              alt="Open notebook with green leaves and a coffee cup"
               width={830}
               height={627}
               fetchPriority="high"
               style={{
-                width: 248,
+                width: 242,
                 height: 'auto',
                 display: 'block',
                 userSelect: 'none',
@@ -157,7 +170,7 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
             />
           </div>
 
-          {/* Human Editorial Copy + Clean Input */}
+          {/* Plain Human Copy + Clean Input */}
           <div className="ed-in" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <h1
@@ -170,18 +183,18 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                   color: '#16231D',
                 }}
               >
-                Your year in code,
+                Your 2026
                 <br />
                 <span
                   style={{
                     fontFamily: 'var(--font-serif)',
                     fontStyle: 'italic',
                     fontWeight: 400,
-                    fontSize: 35,
+                    fontSize: 34,
                     color: '#1E6B4B',
                   }}
                 >
-                  told calmly.
+                  on GitHub.
                 </span>
               </h1>
               <p
@@ -190,11 +203,11 @@ export function Landing({ preset, onPresetChange, onLaunch }: LandingProps) {
                   fontSize: 14,
                   lineHeight: '21px',
                   color: '#43524B',
-                  maxWidth: 300,
+                  maxWidth: 290,
                 }}
               >
-                Type a GitHub username to walk through your 2026 commits, streaks,
-                and stack, then save your card.
+                Type any GitHub username to see their commits, streaks, and top
+                languages, then save a card.
               </p>
             </div>
 
