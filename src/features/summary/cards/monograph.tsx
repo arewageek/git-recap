@@ -4,11 +4,11 @@ import { formatCompact } from '../../../lib/derive';
 import type { SummaryCardDefinition, SummaryCardProps } from '../../../lib/types';
 
 const THEMES = [
-  { name: 'Editorial Cream', swatch: '#F3EFE6', bg: '#F3EFE6', fg: '#111110', accent: '#E83F25', pillBg: '#111110', pillFg: '#F3EFE6' },
-  { name: 'Obsidian Press', swatch: '#121211', bg: '#121211', fg: '#F3EFE6', accent: '#D9F94E', pillBg: '#D9F94E', pillFg: '#111110' },
-  { name: 'Ultramarine', swatch: '#1A4BFF', bg: '#1A4BFF', fg: '#F3EFE6', accent: '#D9F94E', pillBg: '#F3EFE6', pillFg: '#111110' },
-  { name: 'Rose Monograph', swatch: '#F26487', bg: '#F26487', fg: '#111110', accent: '#F3EFE6', pillBg: '#111110', pillFg: '#F3EFE6' },
-  { name: 'Ochre Edition', swatch: '#E59A1A', bg: '#E59A1A', fg: '#111110', accent: '#111110', pillBg: '#111110', pillFg: '#F3EFE6' },
+  { name: 'Paper', swatch: '#F7F5F0', bg: '#F7F5F0', fg: '#0D0E12', muted: 'rgba(13,14,18,0.58)', accent: '#1419FF', pillBg: '#0D0E12', pillFg: '#F7F5F0', hairline: 'rgba(13,14,18,0.14)' },
+  { name: 'Obsidian', swatch: '#0B0C0F', bg: '#0B0C0F', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.6)', accent: '#D6FF38', pillBg: '#D6FF38', pillFg: '#0B0C0F', hairline: 'rgba(247,245,240,0.14)' },
+  { name: 'Forest', swatch: '#073B2B', bg: '#073B2B', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.66)', accent: '#FFE169', pillBg: '#FFE169', pillFg: '#0D0E12', hairline: 'rgba(247,245,240,0.16)' },
+  { name: 'Periwinkle', swatch: '#B8C0FF', bg: '#B8C0FF', fg: '#0D0E12', muted: 'rgba(13,14,18,0.62)', accent: '#1419FF', pillBg: '#0D0E12', pillFg: '#F7F5F0', hairline: 'rgba(13,14,18,0.16)' },
+  { name: 'Tangerine', swatch: '#FF5C1A', bg: '#FF5C1A', fg: '#0D0E12', muted: 'rgba(13,14,18,0.68)', accent: '#0D0E12', pillBg: '#0D0E12', pillFg: '#F7F5F0', hairline: 'rgba(13,14,18,0.2)' },
 ];
 
 function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
@@ -21,15 +21,14 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
       style={{
         width: 342,
         height: 608,
-        padding: '20px 22px 16px',
-        borderRadius: 18,
+        padding: '22px 24px 18px',
+        borderRadius: 24,
         backgroundColor: t.bg,
         color: t.fg,
         display: 'flex',
         flexDirection: 'column',
-        gap: 13,
+        justifyContent: 'space-between',
         overflow: 'hidden',
-        border: `1px solid ${t.fg === '#111110' ? 'rgba(17,17,16,0.16)' : 'rgba(243,239,230,0.16)'}`,
       }}
     >
       {/* Masthead */}
@@ -38,16 +37,16 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderBottom: `1.5px solid ${t.fg}`,
-          paddingBottom: 10,
+          paddingBottom: 12,
+          borderBottom: `1px solid ${t.hairline}`,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
           <div
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: 6,
+              width: 30,
+              height: 30,
+              borderRadius: 9,
               overflow: 'hidden',
               backgroundColor: t.pillBg,
               flexShrink: 0,
@@ -57,14 +56,14 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
               <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             ) : (
               <div
+                className="chroma-display"
                 style={{
                   width: '100%',
                   height: '100%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 10,
-                  fontWeight: 700,
+                  fontSize: 11,
                   color: t.pillFg,
                 }}
               >
@@ -74,192 +73,130 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           </div>
           <AutoFit
             text={`@${data.username}`}
-            max={12}
-            min={8.5}
+            max={13}
+            min={9}
             width={196}
             lineHeight={1.2}
-            style={{ fontWeight: 600 }}
+            className="chroma-body"
+            style={{ fontWeight: 700 }}
           />
         </div>
-        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.12em' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, color: t.muted }}>
           {data.year}
         </span>
       </div>
 
-      {/* Editorial Statement Headline */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <div
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontStyle: 'italic',
-            fontSize: 28,
-            lineHeight: '30px',
-          }}
-        >
-          This year I shipped
+      {/* Editorial Cover Statement */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="chroma-body" style={{ fontSize: 20, color: t.muted }}>
+          In {data.year} I shipped
         </div>
         <AutoFit
           text={data.totalCommits.toLocaleString('en-US')}
-          max={78}
-          min={30}
-          width={298}
-          lineHeight={0.92}
-          style={{
-            fontFamily: 'var(--font-sans)',
-            fontWeight: 800,
-            letterSpacing: '-0.06em',
-            color: t.accent,
-          }}
+          max={86}
+          min={34}
+          width={294}
+          lineHeight={0.88}
+          className="chroma-display tabular"
+          style={{ color: t.accent }}
         />
-        <div
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: 26,
-            lineHeight: '28px',
-          }}
-        >
-          {data.totalCommits === 1 ? 'commit.' : 'commits.'} {data.rank} of devs.
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 2 }}>
+          <span className="chroma-display" style={{ fontSize: 24, lineHeight: '26px' }}>
+            {data.totalCommits === 1 ? 'commit.' : 'commits.'}
+          </span>
+          <span
+            className="chroma-body"
+            style={{
+              padding: '4px 10px',
+              borderRadius: 99,
+              backgroundColor: t.pillBg,
+              color: t.pillFg,
+              fontSize: 11,
+              fontWeight: 800,
+            }}
+          >
+            {data.rank}
+          </span>
         </div>
       </div>
 
-      {/* 3 Editorial Stat Rows */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-        <div
-          style={{
-            borderRadius: 10,
-            backgroundColor: t.pillBg,
-            color: t.pillFg,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            Streak
-          </div>
-          <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
-            {data.longestStreak} {data.longestStreak === 1 ? 'day' : 'days'}
-          </div>
-        </div>
-
-        <div
-          style={{
-            borderRadius: 10,
-            border: `1.5px solid ${t.fg}`,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            {data.stars > 0 ? 'Stars' : 'Active days'}
-          </div>
-          <div style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, fontSize: 20, marginTop: 4 }}>
-            {data.stars > 0 ? formatCompact(data.stars) : data.activeDays}
-          </div>
-        </div>
-
-        <div
-          style={{
-            borderRadius: 10,
-            border: `1.5px solid ${t.fg}`,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            Peak month
-          </div>
-          <AutoFit
-            text={hasActivity ? data.bestMonth.name : '—'}
-            max={18}
-            min={11}
-            width={118}
-            lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
-          />
-        </div>
-
-        <div
-          style={{
-            borderRadius: 10,
-            border: `1.5px solid ${t.fg}`,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            Peak day
-          </div>
-          <AutoFit
-            text={hasActivity ? data.bestDay.name : '—'}
-            max={18}
-            min={11}
-            width={118}
-            lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
-          />
-        </div>
-
-        <div
-          style={{
-            borderRadius: 10,
-            border: `1.5px solid ${t.fg}`,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            {langs.length > 0 ? 'Top language' : 'Daily avg'}
-          </div>
-          <AutoFit
-            text={langs.length > 0 ? langs[0].name : `${data.commitsPerDay}/d`}
-            max={17}
-            min={10}
-            width={118}
-            lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
-          />
-        </div>
-
-        <div
-          style={{
-            borderRadius: 10,
-            backgroundColor: t.pillBg,
-            color: t.pillFg,
-            padding: '10px 12px',
-          }}
-        >
-          <div style={{ fontSize: 9, letterSpacing: '0.1em', opacity: 0.72, textTransform: 'uppercase' }}>
-            Archetype
-          </div>
-          <AutoFit
-            text={data.power}
-            max={17}
-            min={10}
-            width={118}
-            lineHeight={1.2}
-            style={{ fontFamily: 'var(--font-sans)', fontWeight: 800, marginTop: 4 }}
-          />
-        </div>
-      </div>
-
-      {/* Heatmap */}
-      <div style={{ marginTop: 'auto' }}>
-        <Heatmap
-          calendar={data.calendar}
-          color={t.accent === t.bg ? t.fg : t.accent}
-          width={298}
-          gap={1.5}
-          radius={1.1}
-        />
-      </div>
-
+      {/* Unboxed Stat Strip */}
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: 9.5,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          opacity: 0.72,
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr 1fr',
+          gap: 12,
+          paddingTop: 16,
+          paddingBottom: 16,
+          borderTop: `1px solid ${t.hairline}`,
+          borderBottom: `1px solid ${t.hairline}`,
         }}
       >
-        <span>RECAP.DEV</span>
-        <span>MONOGRAPH {data.year}</span>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: t.muted }}>STREAK</div>
+          <AutoFit
+            text={`${data.longestStreak}d`}
+            max={24}
+            min={14}
+            width={88}
+            lineHeight={1.08}
+            className="chroma-display tabular"
+            style={{ marginTop: 4 }}
+          />
+        </div>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: t.muted }}>MONTH</div>
+          <AutoFit
+            text={hasActivity ? data.bestMonth.name.slice(0, 3) : '—'}
+            max={24}
+            min={14}
+            width={88}
+            lineHeight={1.08}
+            className="chroma-display"
+            style={{ marginTop: 4 }}
+          />
+        </div>
+        <div>
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: t.muted }}>
+            {data.stars > 0 ? 'STARS' : 'ACTIVE'}
+          </div>
+          <AutoFit
+            text={data.stars > 0 ? formatCompact(data.stars) : `${data.activeDays}d`}
+            max={24}
+            min={14}
+            width={88}
+            lineHeight={1.08}
+            className="chroma-display tabular"
+            style={{ marginTop: 4 }}
+          />
+        </div>
+      </div>
+
+      {/* Top Language / Best Day Row */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: t.muted }}>
+          {langs.length > 0 ? 'TOP LANGUAGE' : 'BEST DAY'}
+        </span>
+        <span className="chroma-display" style={{ fontSize: 18 }}>
+          {langs.length > 0 ? `${langs[0].name} · ${langs[0].percent}%` : hasActivity ? data.bestDay.name : '—'}
+        </span>
+      </div>
+
+      {/* Heatmap + Footer */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Heatmap calendar={data.calendar} color={t.accent} width={294} gap={1.5} radius={1.2} />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 10,
+            color: t.muted,
+          }}
+        >
+          <span>recap.dev</span>
+          <span>{data.year}</span>
+        </div>
       </div>
     </div>
   );
@@ -268,7 +205,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
 export const monographCard: SummaryCardDefinition = {
   id: 'cover',
   label: 'Cover',
-  edition: 'Cover Edition',
+  edition: 'Cover Card',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: MonographCard,
 };

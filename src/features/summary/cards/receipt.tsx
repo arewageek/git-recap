@@ -4,11 +4,11 @@ import { formatCompact, formatShortDate } from '../../../lib/derive';
 import type { SummaryCardDefinition, SummaryCardProps } from '../../../lib/types';
 
 const THEMES = [
-  { name: 'Thermal Paper', swatch: '#F7F4EC', bg: '#F7F4EC', fg: '#141413', accent: '#E83F25', rule: 'rgba(20,20,19,0.28)' },
-  { name: 'Pink Slip', swatch: '#F8DCE2', bg: '#F8DCE2', fg: '#1D1216', accent: '#BE123C', rule: 'rgba(29,18,22,0.28)' },
-  { name: 'Carbon Copy', swatch: '#181817', bg: '#181817', fg: '#ECE8DE', accent: '#D9F94E', rule: 'rgba(236,232,222,0.26)' },
-  { name: 'Mint Ledger', swatch: '#DCF5E6', bg: '#DCF5E6', fg: '#0E2418', accent: '#15803D', rule: 'rgba(14,36,24,0.26)' },
-  { name: 'Ochre Ticket', swatch: '#F4DFB0', bg: '#F4DFB0', fg: '#1F180A', accent: '#B45309', rule: 'rgba(31,24,10,0.26)' },
+  { name: 'Paper', swatch: '#F7F5F0', bg: '#F7F5F0', fg: '#0D0E12', muted: 'rgba(13,14,18,0.58)', accent: '#FF3B1D', rule: 'rgba(13,14,18,0.22)' },
+  { name: 'Carbon', swatch: '#0B0C0F', bg: '#0B0C0F', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.58)', accent: '#D6FF38', rule: 'rgba(247,245,240,0.2)' },
+  { name: 'Blush', swatch: '#FCE0E8', bg: '#FCE0E8', fg: '#1D0F14', muted: 'rgba(29,15,20,0.58)', accent: '#E11D48', rule: 'rgba(29,15,20,0.22)' },
+  { name: 'Mint', swatch: '#DDF6E8', bg: '#DDF6E8', fg: '#072B1F', muted: 'rgba(7,43,31,0.58)', accent: '#059669', rule: 'rgba(7,43,31,0.22)' },
+  { name: 'Sand', swatch: '#F5E6C4', bg: '#F5E6C4', fg: '#1F180A', muted: 'rgba(31,24,10,0.58)', accent: '#C2410C', rule: 'rgba(31,24,10,0.22)' },
 ];
 
 const BARCODE_WIDTHS = [2, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 3, 1, 2, 1, 4, 1, 2, 1];
@@ -18,17 +18,17 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
   const hasActivity = data.totalCommits > 0;
 
   const rows: [string, string][] = [
-    ['TOTAL COMMITS', data.totalCommits.toLocaleString('en-US')],
-    ['DAILY AVERAGE', `${data.commitsPerDay} / DAY`],
-    ['LONGEST STREAK', `${data.longestStreak} DAYS`],
-    ['PEAK MONTH', hasActivity ? data.bestMonth.name.toUpperCase() : '—'],
-    ['PEAK WEEKDAY', hasActivity ? data.bestDay.name.toUpperCase() : '—'],
+    ['Commits', data.totalCommits.toLocaleString('en-US')],
+    ['Daily average', `${data.commitsPerDay}/day`],
+    ['Longest streak', `${data.longestStreak} days`],
+    ['Best month', hasActivity ? data.bestMonth.name : '—'],
+    ['Best day', hasActivity ? data.bestDay.name : '—'],
     data.stars > 0
-      ? ['STARS EARNED', formatCompact(data.stars)]
-      : ['ACTIVE DAYS', `${data.activeDays} DAYS`],
+      ? ['Stars earned', formatCompact(data.stars)]
+      : ['Active days', `${data.activeDays} days`],
     data.languages.length > 0
-      ? ['PRIMARY LANG', `${data.languages[0].name.toUpperCase()} (${data.languages[0].percent}%)`]
-      : ['MAX IN 1 DAY', String(data.maxCommitsInADay)],
+      ? ['Top language', `${data.languages[0].name} (${data.languages[0].percent}%)`]
+      : ['Best single day', String(data.maxCommitsInADay)],
   ];
 
   return (
@@ -36,47 +36,38 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
       style={{
         width: 342,
         height: 608,
-        padding: '20px 20px 16px',
-        borderRadius: 16,
+        padding: '22px 22px 18px',
+        borderRadius: 22,
         backgroundColor: t.bg,
         color: t.fg,
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
+        justifyContent: 'space-between',
         overflow: 'hidden',
-        border: `1px solid ${t.rule}`,
       }}
     >
-      {/* Receipt Header */}
-      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <div style={{ fontSize: 10, letterSpacing: '0.2em', fontWeight: 700, color: t.accent }}>
-          *** GIT RECAP RECEIPT ***
+      {/* Header */}
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700, letterSpacing: '0.16em', color: t.accent }}>
+          RECAP RECEIPT
         </div>
-        <div
-          style={{
-            fontFamily: 'var(--font-sans)',
-            fontWeight: 800,
-            fontSize: 28,
-            lineHeight: '28px',
-            letterSpacing: '-0.04em',
-          }}
-        >
-          YEAR {data.year}
+        <div className="chroma-display tabular" style={{ fontSize: 40, lineHeight: '38px' }}>
+          {data.year}
         </div>
         <AutoFit
-          text={`CUSTOMER: @${data.username.toUpperCase()}`}
-          max={11}
-          min={8}
-          width={302}
+          text={`@${data.username}`}
+          max={13}
+          min={9}
+          width={280}
           lineHeight={1.2}
-          style={{ opacity: 0.78 }}
+          style={{ fontFamily: 'var(--font-mono)', color: t.muted }}
         />
       </div>
 
       <div style={{ borderTop: `1.5px dashed ${t.rule}` }} />
 
-      {/* Itemized Ledger */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {/* Ledger */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
         {rows.map(([label, value]) => (
           <div
             key={label}
@@ -85,12 +76,16 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
               justifyContent: 'space-between',
               alignItems: 'baseline',
               gap: 12,
-              fontSize: 11.5,
             }}
           >
-            <span style={{ opacity: 0.72, flexShrink: 0 }}>{label}</span>
+            <span className="chroma-body" style={{ fontSize: 13, fontWeight: 500, color: t.muted, flexShrink: 0 }}>
+              {label}
+            </span>
             <span
+              className="tabular"
               style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: 12.5,
                 fontWeight: 700,
                 textAlign: 'right',
                 whiteSpace: 'nowrap',
@@ -106,53 +101,37 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
 
       <div style={{ borderTop: `1.5px dashed ${t.rule}` }} />
 
-      {/* Totals Summary */}
+      {/* Rank Row */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em' }}>
-          RANK / CLASS
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700, color: t.muted }}>
+          RANK
         </span>
-        <span
-          style={{
-            fontFamily: 'var(--font-sans)',
-            fontWeight: 800,
-            fontSize: 18,
-            color: t.accent,
-          }}
-        >
-          {data.rank} · {data.power}
+        <span className="chroma-display" style={{ fontSize: 22, color: t.accent }}>
+          {data.rank} of devs
         </span>
       </div>
 
       {data.streakStart && data.longestStreak > 0 && (
-        <div style={{ fontSize: 10, opacity: 0.68, textAlign: 'center' }}>
-          BEST RUN: {formatShortDate(data.streakStart).toUpperCase()} → {formatShortDate(data.streakEnd).toUpperCase()}
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: t.muted, textAlign: 'center' }}>
+          BEST STREAK: {formatShortDate(data.streakStart).toUpperCase()} – {formatShortDate(data.streakEnd).toUpperCase()}
         </div>
       )}
 
-      {/* Compact Heatmap */}
-      <div style={{ padding: '4px 0' }}>
-        <Heatmap
-          calendar={data.calendar}
-          color={t.fg}
-          width={302}
-          gap={1.4}
-          radius={1}
-        />
-      </div>
+      {/* Heatmap */}
+      <Heatmap calendar={data.calendar} color={t.fg} width={298} gap={1.4} radius={1} />
 
       {/* Barcode Footer */}
       <div
         style={{
-          marginTop: 'auto',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           gap: 6,
-          paddingTop: 6,
+          paddingTop: 8,
           borderTop: `1.5px dashed ${t.rule}`,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 2, height: 34 }}>
+        <div style={{ display: 'flex', alignItems: 'stretch', gap: 2, height: 30 }}>
           {BARCODE_WIDTHS.map((w, i) => (
             <div
               key={i}
@@ -164,8 +143,8 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
             />
           ))}
         </div>
-        <div style={{ fontSize: 9, letterSpacing: '0.18em', opacity: 0.65 }}>
-          THANK YOU FOR SHIPPING · RECAP.DEV
+        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, letterSpacing: '0.14em', color: t.muted }}>
+          RECAP.DEV · {data.year}
         </div>
       </div>
     </div>
@@ -175,7 +154,7 @@ function ReceiptCard({ data, themeIndex }: SummaryCardProps) {
 export const receiptCard: SummaryCardDefinition = {
   id: 'receipt',
   label: 'Receipt',
-  edition: 'ED. 03 · THERMAL PRINTOUT',
+  edition: 'Receipt Card',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: ReceiptCard,
 };
