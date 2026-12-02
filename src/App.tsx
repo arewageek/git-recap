@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { MobileShell } from './components/mobile-shell';
 import { ChromaLanding } from './features/landing/chroma-landing';
 import { Landing } from './features/landing/landing';
+import { primeAudio, stopAudio } from './features/story/audio';
 import { buildChromaSlides } from './features/story/chroma-slides';
 import { StoryEngine } from './features/story/engine';
 import { buildStorySlides } from './features/story/slides';
@@ -54,6 +55,7 @@ export default function App() {
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
+        stopAudio();
         const message =
           err instanceof Error ? err.message : `Couldn't load @${activeUser}.`;
         setFetchError(message);
@@ -86,6 +88,7 @@ export default function App() {
 
   const handleLaunch = useCallback(
     (username: string, jumpTo?: StoryId) => {
+      primeAudio();
       setFetchError(null);
       setIsSharedEntry(false);
       setCardId(null);

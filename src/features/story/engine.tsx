@@ -16,7 +16,7 @@ import { copyTextToClipboard } from '../../lib/export';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
 import { buildShareUrl } from '../../lib/share-url';
 import type { AppTheme, StoryId, WrappedStats } from '../../lib/types';
-import { AmbientSynth, SOUND_TRACKS } from './audio';
+import { SOUND_TRACKS, StoryAudioPlayer } from './audio';
 import { StageContext } from './context';
 import type { StorySlideConfig } from './context';
 
@@ -54,7 +54,7 @@ export function StoryEngine({
   const curtainRef = useRef<HTMLDivElement>(null);
   const activeBarRef = useRef<HTMLDivElement>(null);
   const progressTweenRef = useRef<gsap.core.Tween | null>(null);
-  const synthRef = useRef<AmbientSynth | null>(null);
+  const audioRef = useRef<StoryAudioPlayer | null>(null);
 
   const [layout, setLayout] = useState<MobileLayout>(() =>
     computeMobileLayout(window.innerWidth, window.innerHeight),
@@ -79,6 +79,7 @@ export function StoryEngine({
   const transitioningRef = useRef(false);
   const indexRef = useRef(index);
   const slidesRef = useRef(slides);
+  const soundIdxRef = useRef(soundIdx);
 
   useLayoutEffect(() => {
     indexRef.current = index;
@@ -104,18 +105,21 @@ export function StoryEngine({
   }, []);
 
   useEffect(() => {
-    const synth = new AmbientSynth();
-    synthRef.current = synth;
-    synth.setTrack(SOUND_TRACKS[1].id);
+    const player = new StoryAudioPlayer();
+    audioRef.current = player;
+    player.setTrack(SOUND_TRACKS[1].id);
 
-    const unlock = () => synth.resumeIfNeeded();
+    const unlock = () => player.resumeIfNeeded();
+    const onVisibility = () => player.setDocumentHidden(document.hidden);
     window.addEventListener('pointerdown', unlock, { passive: true });
     window.addEventListener('keydown', unlock);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
-      synth.stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+      player.stop();
     };
   }, []);
 
@@ -324,11 +328,12 @@ export function StoryEngine({
     setHolding(false);
   };
 
-  const toggleSound = () => {
-    const nextIdx = (soundIdx + 1) % SOUND_TRACKS.length;
+  const toggleSound = useCallback(() => {
+    const nextIdx = (soundIdxRef.current + 1) % SOUND_TRACKS.length;
+    soundIdxRef.current = nextIdx;
     setSoundIdx(nextIdx);
-    synthRef.current?.setTrack(SOUND_TRACKS[nextIdx].id);
-  };
+    audioRef.current?.setTrack(SOUND_TRACKS[nextIdx].id);
+  }, []);
 
   const handleCopyRecapLink = async () => {
     const url = buildShareUrl({
@@ -371,6 +376,9 @@ export function StoryEngine({
       previous,
       replay,
       exitToLanding: onExit,
+      soundLabel: SOUND_TRACKS[soundIdx].label,
+      soundOn: soundIdx !== 0,
+      toggleSound,
     }),
     [
       layout.stageH,
@@ -390,6 +398,8 @@ export function StoryEngine({
       previous,
       replay,
       onExit,
+      soundIdx,
+      toggleSound,
     ],
   );
 

@@ -116,7 +116,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div
           style={{
-            height: 112,
+            height: 100,
             display: 'grid',
             gridTemplateColumns: 'repeat(12, 1fr)',
             gap: 5,
@@ -125,7 +125,7 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
         >
           {data.monthly.map((val, idx) => {
             const isPeak = hasActivity && idx === data.bestMonth.index;
-            const px = hasActivity ? Math.max(10, Math.round((val / maxMonth) * 112)) : 10;
+            const px = hasActivity ? Math.max(9, Math.round((val / maxMonth) * 100)) : 9;
             return (
               <div
                 key={idx}
@@ -209,19 +209,19 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
         </div>
       </div>
 
-      {/* Top Language Pills */}
+      {/* Top Language Pills (All 5) */}
       {langs.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {langs.slice(0, 3).map((lang, idx) => (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+          {langs.slice(0, 5).map((lang, idx) => (
             <span
               key={lang.name}
               style={{
-                padding: '4px 9px',
+                padding: '3px 7px',
                 borderRadius: 99,
                 backgroundColor: idx === 0 ? t.pillBg : t.barMuted,
                 color: idx === 0 ? t.pillFg : t.fg,
                 fontFamily: 'var(--font-mono)',
-                fontSize: 10,
+                fontSize: 8.5,
                 fontWeight: 700,
               }}
             >

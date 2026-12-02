@@ -7,6 +7,8 @@ import {
   RotateCcw,
   Share2,
   Star,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   EXPORT_FORMATS,
@@ -36,6 +38,9 @@ export function SummarySlide() {
     replay,
     exitToLanding,
     setSlidePaused,
+    soundLabel,
+    soundOn,
+    toggleSound,
   } = useStage();
 
   const scopeRef = useRef<HTMLDivElement>(null);
@@ -225,7 +230,7 @@ export function SummarySlide() {
           <span>Replay</span>
         </button>
 
-        {notice && (
+        {notice ? (
           <span
             style={{
               fontFamily: 'var(--font-mono)',
@@ -236,6 +241,26 @@ export function SummarySlide() {
           >
             {notice.text}
           </span>
+        ) : (
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={`Sound: ${soundLabel}`}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '4px 10px',
+              borderRadius: 99,
+              border: '1px solid rgba(255,255,255,0.14)',
+              backgroundColor: 'rgba(255,255,255,0.06)',
+              fontSize: 11,
+              fontWeight: 600,
+            }}
+          >
+            {soundOn ? <Volume2 size={12} /> : <VolumeX size={12} />}
+            <span>{soundLabel}</span>
+          </button>
         )}
 
         <button

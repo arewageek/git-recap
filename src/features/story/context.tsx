@@ -37,6 +37,9 @@ export interface StageContextValue {
   previous: WrappedStats | null;
   replay: () => void;
   exitToLanding: () => void;
+  soundLabel: string;
+  soundOn: boolean;
+  toggleSound: () => void;
 }
 
 export const StageContext = createContext<StageContextValue | null>(null);
