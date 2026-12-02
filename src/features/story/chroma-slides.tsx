@@ -30,9 +30,9 @@ export function buildChromaSlides(data: WrappedStats): StorySlideConfig[] {
     {
       id: 'year',
       issue: `Recap ${data.year}`,
-      bg: '#FF3B1D',
-      ink: '#0D0E12',
-      accent: '#0D0E12',
+      bg: '#F44314',
+      ink: '#0B0C0F',
+      accent: '#0B0C0F',
       dark: false,
       duration: 4.5,
       inBar: true,

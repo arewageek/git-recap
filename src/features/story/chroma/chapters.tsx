@@ -99,23 +99,57 @@ export function ChromaLoadingSlide() {
 }
 
 export function ChromaYearSlide() {
-  const { data, paused } = useStage();
+  const { data, paused, reduced } = useStage();
   const scopeRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const bgTweensRef = useRef<gsap.core.Tween[]>([]);
 
   useGSAP(
     () => {
+      const bgTweens: gsap.core.Tween[] = [];
+      if (!reduced) {
+        bgTweens.push(
+          gsap.to('.cy-bg-a', {
+            xPercent: -25,
+            duration: 20,
+            repeat: -1,
+            ease: 'none',
+          }),
+          gsap.fromTo(
+            '.cy-bg-b',
+            { xPercent: -25 },
+            {
+              xPercent: 0,
+              duration: 24,
+              repeat: -1,
+              ease: 'none',
+            },
+          ),
+        );
+      }
+      bgTweensRef.current = bgTweens;
+
       const tl = gsap.timeline({ defaults: { ease: MOTION.easeOut } });
-      tl.from('.cy-in', { y: 26, autoAlpha: 0, duration: 0.54, stagger: 0.08 });
+      tl.from('.cy-in', { y: 24, autoAlpha: 0, duration: 0.52, stagger: 0.08 })
+        .from(
+          '.cy-year',
+          { scale: 0.92, y: 28, autoAlpha: 0, duration: 0.62, ease: 'expo.out' },
+          0.12,
+        );
       tlRef.current = tl;
     },
-    { scope: scopeRef },
+    { scope: scopeRef, dependencies: [reduced] },
   );
 
   useGSAP(() => {
-    if (!tlRef.current) return;
-    if (paused) tlRef.current.pause();
-    else tlRef.current.resume();
+    if (tlRef.current) {
+      if (paused) tlRef.current.pause();
+      else tlRef.current.resume();
+    }
+    bgTweensRef.current.forEach((tw) => {
+      if (paused) tw.pause();
+      else tw.resume();
+    });
   }, { dependencies: [paused] });
 
   return (
@@ -124,56 +158,234 @@ export function ChromaYearSlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '88px 24px 38px',
+        padding: '86px 24px 36px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        backgroundColor: '#FF3B1D',
-        color: '#0D0E12',
+        backgroundColor: '#F44314',
+        color: '#0B0C0F',
+        overflow: 'hidden',
       }}
     >
+      {/* Layer 1: Subtle Kinetic Editorial Outline Backdrop */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: -80,
+          right: -80,
+          top: 152,
+          pointerEvents: 'none',
+          transform: 'rotate(-5deg)',
+        }}
+      >
+        <div
+          className="cy-bg-a chroma-display"
+          style={{
+            fontSize: 66,
+            lineHeight: '64px',
+            whiteSpace: 'nowrap',
+            color: 'transparent',
+            WebkitTextStroke: '1.2px rgba(11, 12, 15, 0.14)',
+          }}
+        >
+          {`${data.year}  RECAP  `.repeat(10)}
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          left: -80,
+          right: -80,
+          bottom: 132,
+          pointerEvents: 'none',
+          transform: 'rotate(-5deg)',
+        }}
+      >
+        <div
+          className="cy-bg-b chroma-display"
+          style={{
+            fontSize: 66,
+            lineHeight: '64px',
+            whiteSpace: 'nowrap',
+            color: 'transparent',
+            WebkitTextStroke: '1.2px rgba(11, 12, 15, 0.12)',
+          }}
+        >
+          {`GITHUB  ${data.year}  `.repeat(10)}
+        </div>
+      </div>
+
+      {/* Top Personal Identity Strip */}
       <div
         className="cy-in"
         style={{
-          fontFamily: 'var(--font-mono)',
-          fontSize: 11,
-          fontWeight: 600,
-          letterSpacing: '0.1em',
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 11,
         }}
       >
-        @{data.username.toUpperCase()}
+        <div
+          style={{
+            width: 38,
+            height: 38,
+            borderRadius: 11,
+            overflow: 'hidden',
+            backgroundColor: '#0B0C0F',
+            border: '1.5px solid rgba(11, 12, 15, 0.28)',
+            flexShrink: 0,
+          }}
+        >
+          {data.avatarUrl ? (
+            <img
+              src={data.avatarUrl}
+              alt=""
+              crossOrigin="anonymous"
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            />
+          ) : (
+            <div
+              className="chroma-display"
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 13,
+                color: '#D6FF38',
+              }}
+            >
+              {data.initials}
+            </div>
+          )}
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <div
+            className="chroma-body"
+            style={{
+              fontSize: 15,
+              fontWeight: 800,
+              lineHeight: '18px',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            @{data.username}
+          </div>
+          <div
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 9.5,
+              fontWeight: 700,
+              letterSpacing: '0.1em',
+              color: 'rgba(11, 12, 15, 0.85)',
+              marginTop: 2,
+            }}
+          >
+            YEAR IN CODE
+          </div>
+        </div>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
-        <div className="cy-in">
+      {/* Layer 2: Dominant Sculptural Year + Luminous Heatmap */}
+      <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className="cy-in" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span
+            className="chroma-body"
+            style={{
+              padding: '5px 12px',
+              borderRadius: 99,
+              backgroundColor: '#D6FF38',
+              color: '#0B0C0F',
+              fontSize: 12,
+              fontWeight: 800,
+            }}
+          >
+            {data.activeDays > 0 ? `${data.activeDays} active days` : `Your ${data.year}`}
+          </span>
+        </div>
+
+        <div className="cy-year">
           <AutoFit
             text={String(data.year)}
-            max={136}
-            min={72}
+            max={156}
+            min={84}
             width={342}
-            lineHeight={0.88}
+            lineHeight={0.84}
             className="chroma-display tabular"
-            style={{ color: '#0D0E12' }}
+            style={{ color: '#0B0C0F' }}
           />
         </div>
 
-        <div className="cy-in">
-          <Heatmap calendar={data.calendar} color="#0D0E12" width={342} gap={1.6} radius={1.4} />
+        <div
+          className="cy-in"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            paddingTop: 14,
+            borderTop: '1px solid rgba(11, 12, 15, 0.2)',
+          }}
+        >
+          <Heatmap
+            calendar={data.calendar}
+            color="#0B0C0F"
+            emptyColor="rgba(11, 12, 15, 0.14)"
+            width={342}
+            gap={1.6}
+            radius={1.4}
+          />
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 9.5,
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              color: 'rgba(11, 12, 15, 0.85)',
+            }}
+          >
+            <span>JAN</span>
+            <span>DEC</span>
+          </div>
         </div>
       </div>
 
+      {/* Layer 3: High-Contrast Bottom Anchor */}
       <div
         className="cy-in"
         style={{
+          position: 'relative',
+          zIndex: 2,
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-end',
+          alignItems: 'center',
+          gap: 12,
         }}
       >
-        <div className="chroma-body" style={{ fontSize: 24, lineHeight: '28px', maxWidth: 220 }}>
-          Your {data.year} is ready.
+        <div className="chroma-body" style={{ fontSize: 22, lineHeight: '26px', fontWeight: 700, maxWidth: 220 }}>
+          Let&apos;s see what you built.
         </div>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700 }}>
+        <span
+          style={{
+            padding: '8px 14px',
+            borderRadius: 99,
+            backgroundColor: '#D6FF38',
+            color: '#0B0C0F',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 11,
+            fontWeight: 800,
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
+          }}
+        >
           TAP →
         </span>
       </div>
