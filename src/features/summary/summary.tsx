@@ -177,8 +177,8 @@ export function SummarySlide() {
     }
   };
 
-  // Reserve clean room for top bar + visible card switcher + swatches + Save/Share dock
-  const cardScale = Math.min(0.82, Math.max(0.62, (height - 284) / 608));
+  // Reserve clean room for top bar + 6 tabs + color swatches + Save/Share + vs 2025/Star row
+  const cardScale = Math.min(0.76, Math.max(0.58, (height - 328) / 608));
   const scaledH = Math.round(608 * cardScale);
   const CardComp = activeDef.Card;
 
@@ -188,15 +188,15 @@ export function SummarySlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '28px 18px 20px',
+        padding: '26px 18px 18px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: 10,
+        gap: 8,
         overflow: 'hidden',
       }}
     >
-      {/* Top Utility Bar */}
+      {/* Clean Minimal Top Bar */}
       <div
         className="sum-el"
         data-no-nav="true"
@@ -225,77 +225,17 @@ export function SummarySlide() {
           <span>Replay</span>
         </button>
 
-        {notice ? (
-          notice.showStar ? (
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                padding: '4px 10px',
-                borderRadius: 99,
-                backgroundColor: '#D6FF38',
-                color: '#0D0E12',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                fontSize: 11.5,
-                fontWeight: 800,
-              }}
-            >
-              <span>{notice.text} ·</span>
-              <Star size={11} fill="#0D0E12" color="#0D0E12" />
-              <span>Star on GitHub</span>
-            </a>
-          ) : (
-            <span style={{ color: '#F5EBD6' }}>{notice.text}</span>
-          )
-        ) : (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            {previous && (
-              <button
-                type="button"
-                onClick={() => setSheet('compare')}
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: 99,
-                  border: '1px solid rgba(250, 248, 244, 0.22)',
-                  backgroundColor: 'rgba(250, 248, 244, 0.08)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                }}
-              >
-                <ArrowLeftRight size={11} />
-                <span>vs {previous.year}</span>
-              </button>
-            )}
-
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Star Git Recap on GitHub"
-              style={{
-                padding: '4px 10px',
-                borderRadius: 99,
-                backgroundColor: '#D6FF38',
-                color: '#0D0E12',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                fontSize: 11.5,
-                fontWeight: 800,
-              }}
-            >
-              <Star size={11} fill="#0D0E12" color="#0D0E12" />
-              <span>Star</span>
-            </a>
-          </div>
+        {notice && (
+          <span
+            style={{
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
+              fontWeight: 700,
+              color: '#D6FF38',
+            }}
+          >
+            {notice.text}
+          </span>
         )}
 
         <button
@@ -429,15 +369,15 @@ export function SummarySlide() {
           gap: 10,
         }}
       >
-        {/* 5 Card Design Tabs */}
+        {/* Card Design Tabs */}
         <div
           role="tablist"
           aria-label="Card designs"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(5, 1fr)',
-            gap: 4,
-            padding: 4,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 3,
+            padding: 3,
             borderRadius: 12,
             backgroundColor: 'rgba(250, 248, 244, 0.08)',
             border: '1px solid rgba(250, 248, 244, 0.12)',
@@ -453,13 +393,17 @@ export function SummarySlide() {
                 aria-selected={active}
                 onClick={() => selectCard(idx)}
                 style={{
+                  flex: 1,
+                  minWidth: 0,
                   height: 30,
+                  padding: '0 4px',
                   borderRadius: 8,
                   border: 'none',
                   backgroundColor: active ? '#F7F5F0' : 'transparent',
                   color: active ? '#0B0C0F' : 'rgba(247, 245, 240, 0.72)',
-                  fontSize: 11.5,
+                  fontSize: 11,
                   fontWeight: 700,
+                  whiteSpace: 'nowrap',
                   transition: 'background-color 140ms ease, color 140ms ease',
                 }}
               >
@@ -553,7 +497,7 @@ export function SummarySlide() {
             type="button"
             onClick={() => setSheet('save')}
             style={{
-              height: 46,
+              height: 44,
               borderRadius: 13,
               border: '1px solid rgba(247, 245, 240, 0.2)',
               backgroundColor: 'rgba(247, 245, 240, 0.1)',
@@ -574,7 +518,7 @@ export function SummarySlide() {
             type="button"
             onClick={() => setSheet('share')}
             style={{
-              height: 46,
+              height: 44,
               borderRadius: 13,
               border: 'none',
               backgroundColor: '#F7F5F0',
@@ -590,6 +534,61 @@ export function SummarySlide() {
             <Share2 size={15} />
             <span>Share</span>
           </button>
+        </div>
+
+        {/* High-Visibility Compare vs 2025 + Star on GitHub Row */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: previous ? '1fr 1fr' : '1fr',
+            gap: 8,
+          }}
+        >
+          {previous && (
+            <button
+              type="button"
+              onClick={() => setSheet('compare')}
+              style={{
+                height: 38,
+                borderRadius: 11,
+                border: '1px solid rgba(247, 245, 240, 0.22)',
+                backgroundColor: 'rgba(247, 245, 240, 0.06)',
+                color: '#F7F5F0',
+                fontWeight: 700,
+                fontSize: 12.5,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+              }}
+            >
+              <ArrowLeftRight size={13} />
+              <span>Compare vs {previous.year}</span>
+            </button>
+          )}
+
+          <a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Star Git Recap on GitHub"
+            style={{
+              height: 38,
+              borderRadius: 11,
+              backgroundColor: '#D6FF38',
+              color: '#09090B',
+              textDecoration: 'none',
+              fontWeight: 800,
+              fontSize: 12.5,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+            }}
+          >
+            <Star size={13} fill="#09090B" color="#09090B" />
+            <span>Star on GitHub</span>
+          </a>
         </div>
       </div>
 

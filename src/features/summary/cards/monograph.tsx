@@ -213,7 +213,7 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
           </div>
         </div>
 
-        {/* Choreographed Language Ribbon */}
+        {/* Choreographed Language Ribbon + Brand Imprint */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: t.muted }}>LANGUAGES</span>
@@ -232,6 +232,19 @@ function MonographCard({ data, avatar, themeIndex }: SummaryCardProps) {
                 }}
               />
             ))}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontFamily: 'var(--font-mono)',
+              fontSize: 8.5,
+              color: t.muted,
+              marginTop: 2,
+            }}
+          >
+            <span>git-recap.pxxl.app</span>
+            <span>{data.year}</span>
           </div>
         </div>
       </div>

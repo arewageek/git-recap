@@ -252,8 +252,8 @@ function VinylCard({ data, avatar, themeIndex }: SummaryCardProps) {
         ))}
       </div>
 
-      {/* Heatmap */}
-      <div style={{ padding: '0 2px' }}>
+      {/* Heatmap + Neat Brand Imprint */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 2px' }}>
         <Heatmap
           calendar={data.calendar}
           color={t.sleeve}
@@ -261,6 +261,18 @@ function VinylCard({ data, avatar, themeIndex }: SummaryCardProps) {
           gap={1.5}
           radius={1.1}
         />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 9,
+            color: t.muted,
+          }}
+        >
+          <span>git-recap.pxxl.app</span>
+          <span>{data.year}</span>
+        </div>
       </div>
     </div>
   );

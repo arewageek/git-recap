@@ -496,14 +496,28 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
         )}
       </div>
 
-      {/* High-Contrast Contribution Grid */}
-      <Heatmap
-        calendar={data.calendar}
-        color={t.heatmap}
-        width={310}
-        gap={1.5}
-        radius={1.2}
-      />
+      {/* High-Contrast Contribution Grid + Neat Brand Imprint */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Heatmap
+          calendar={data.calendar}
+          color={t.heatmap}
+          width={310}
+          gap={1.5}
+          radius={1.2}
+        />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 9,
+            color: t.muted,
+          }}
+        >
+          <span>git-recap.pxxl.app</span>
+          <span>{data.year}</span>
+        </div>
+      </div>
     </div>
   );
 }

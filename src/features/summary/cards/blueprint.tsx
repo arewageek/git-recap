@@ -6,11 +6,11 @@ import type { SummaryCardDefinition, SummaryCardProps } from '../../../lib/types
 const MONTHS_SHORT = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
 const THEMES = [
-  { name: 'Vermilion', swatch: '#FF3B1D', bg: '#FF3B1D', fg: '#09090B', muted: 'rgba(9,9,11,0.64)', accent: '#09090B', barMuted: 'rgba(9,9,11,0.22)', pillBg: '#09090B', pillFg: '#F6F5F0', hairline: 'rgba(9,9,11,0.2)' },
   { name: 'Noir', swatch: '#09090B', bg: '#09090B', fg: '#F6F5F0', muted: 'rgba(246,245,240,0.58)', accent: '#D6FF38', barMuted: 'rgba(246,245,240,0.2)', pillBg: '#D6FF38', pillFg: '#09090B', hairline: 'rgba(255,255,255,0.14)' },
+  { name: 'Chalk', swatch: '#F4EFE6', bg: '#F4EFE6', fg: '#09090B', muted: 'rgba(9,9,11,0.58)', accent: '#FF3B1D', barMuted: 'rgba(9,9,11,0.16)', pillBg: '#09090B', pillFg: '#F4EFE6', hairline: 'rgba(9,9,11,0.14)' },
   { name: 'Acid', swatch: '#D6FF38', bg: '#D6FF38', fg: '#09090B', muted: 'rgba(9,9,11,0.62)', accent: '#09090B', barMuted: 'rgba(9,9,11,0.2)', pillBg: '#09090B', pillFg: '#D6FF38', hairline: 'rgba(9,9,11,0.18)' },
   { name: 'Lilac', swatch: '#C7B8FF', bg: '#C7B8FF', fg: '#09090B', muted: 'rgba(9,9,11,0.62)', accent: '#09090B', barMuted: 'rgba(9,9,11,0.2)', pillBg: '#09090B', pillFg: '#C7B8FF', hairline: 'rgba(9,9,11,0.18)' },
-  { name: 'Chalk', swatch: '#F4EFE6', bg: '#F4EFE6', fg: '#09090B', muted: 'rgba(9,9,11,0.58)', accent: '#FF3B1D', barMuted: 'rgba(9,9,11,0.16)', pillBg: '#09090B', pillFg: '#F4EFE6', hairline: 'rgba(9,9,11,0.14)' },
+  { name: 'Vermilion', swatch: '#FF3B1D', bg: '#FF3B1D', fg: '#09090B', muted: 'rgba(9,9,11,0.64)', accent: '#09090B', barMuted: 'rgba(9,9,11,0.22)', pillBg: '#09090B', pillFg: '#F6F5F0', hairline: 'rgba(9,9,11,0.2)' },
 ];
 
 function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
@@ -231,8 +231,22 @@ function BlueprintCard({ data, avatar, themeIndex }: SummaryCardProps) {
         </div>
       )}
 
-      {/* Heatmap */}
-      <Heatmap calendar={data.calendar} color={t.accent} width={298} gap={1.5} radius={1.2} />
+      {/* Heatmap + Neat Brand Imprint */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <Heatmap calendar={data.calendar} color={t.accent} width={298} gap={1.5} radius={1.2} />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 9,
+            color: t.muted,
+          }}
+        >
+          <span>git-recap.pxxl.app</span>
+          <span>{data.year}</span>
+        </div>
+      </div>
     </div>
   );
 }
