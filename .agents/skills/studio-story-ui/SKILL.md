@@ -52,7 +52,7 @@ Low-budget UIs trap every piece of content inside 1px bordered boxes and fill ma
 Every screen in a story or recap must have **strictly three visual layers** — never four or five competing blocks:
 
 1. **Layer 1 — Full-Bleed Surface & Subtle Texture**:
-   - A confident, intentional surface color (rich dark, warm paper, or bold pigment) with at most one subtle background texture (`opacity <= 0.25–0.32`) that never competes with foreground legibility.
+   - A confident, intentional **solid flat pigment** surface (warm archival paper, matte black, botanical green, bold clay, or butter yellow) — **never vibecoded radial/linear glow gradients** on dark cards. At most one subtle geometric texture (`opacity <= 0.25–0.32`) that never competes with foreground legibility.
 2. **Layer 2 — One Dominant Sculptural Hero**:
    - Exactly **one** oversized focal element per screen: a giant auto-fitted numeral, an expressive chart, a seamless transparent editorial illustration, or a full-prominence summary card.
    - If two elements fight for attention, demote one to Layer 3 or remove it.

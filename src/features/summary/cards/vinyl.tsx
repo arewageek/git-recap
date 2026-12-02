@@ -4,14 +4,14 @@ import { formatCompact } from '../../../lib/derive';
 import type { SummaryCardDefinition, SummaryCardProps } from '../../../lib/types';
 
 const THEMES = [
-  { name: 'Acid', swatch: '#D6FF38', card: '#0B0C0F', sleeve: '#D6FF38', disc: '#0D0E12', peak: '#FF3B1D', sleeveText: '#0D0E12', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.6)', hairline: 'rgba(247,245,240,0.12)' },
-  { name: 'Vermilion', swatch: '#FF3B1D', card: '#0B0C0F', sleeve: '#FF3B1D', disc: '#0D0E12', peak: '#F7F5F0', sleeveText: '#0D0E12', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.6)', hairline: 'rgba(247,245,240,0.12)' },
-  { name: 'Cobalt', swatch: '#1419FF', card: '#F7F5F0', sleeve: '#1419FF', disc: '#F7F5F0', peak: '#D6FF38', sleeveText: '#F7F5F0', fg: '#0D0E12', muted: 'rgba(13,14,18,0.58)', hairline: 'rgba(13,14,18,0.12)' },
-  { name: 'Violet', swatch: '#6C2BFF', card: '#0B0C0F', sleeve: '#6C2BFF', disc: '#0B0C0F', peak: '#D6FF38', sleeveText: '#F7F5F0', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.6)', hairline: 'rgba(247,245,240,0.12)' },
-  { name: 'Forest', swatch: '#073B2B', card: '#073B2B', sleeve: '#FFE169', disc: '#073B2B', peak: '#FF5C1A', sleeveText: '#0D0E12', fg: '#F7F5F0', muted: 'rgba(247,245,240,0.62)', hairline: 'rgba(247,245,240,0.14)' },
+  { name: 'Acid', swatch: '#D6FF38', card: '#09090B', border: 'rgba(255,255,255,0.14)', sleeve: '#D6FF38', disc: '#09090B', spindle: '#FF449F', spindleFg: '#09090B', peak: '#FF3B1D', sleeveText: '#09090B', fg: '#F6F5F0', muted: 'rgba(246,245,240,0.58)', hairline: 'rgba(255,255,255,0.12)' },
+  { name: 'Coral', swatch: '#FF4757', card: '#09090B', border: 'rgba(255,255,255,0.14)', sleeve: '#FF4757', disc: '#09090B', spindle: '#FFE169', spindleFg: '#09090B', peak: '#F6F5F0', sleeveText: '#09090B', fg: '#F6F5F0', muted: 'rgba(246,245,240,0.58)', hairline: 'rgba(255,255,255,0.12)' },
+  { name: 'Lilac', swatch: '#C7B8FF', card: '#09090B', border: 'rgba(255,255,255,0.14)', sleeve: '#C7B8FF', disc: '#09090B', spindle: '#D6FF38', spindleFg: '#09090B', peak: '#FF449F', sleeveText: '#09090B', fg: '#F6F5F0', muted: 'rgba(246,245,240,0.58)', hairline: 'rgba(255,255,255,0.12)' },
+  { name: 'Mint', swatch: '#34F58F', card: '#09090B', border: 'rgba(255,255,255,0.14)', sleeve: '#34F58F', disc: '#09090B', spindle: '#FFE169', spindleFg: '#09090B', peak: '#FF5C1A', sleeveText: '#09090B', fg: '#F6F5F0', muted: 'rgba(246,245,240,0.58)', hairline: 'rgba(255,255,255,0.12)' },
+  { name: 'Chalk', swatch: '#F4EFE6', card: '#F4EFE6', border: 'rgba(11,11,13,0.16)', sleeve: '#0B0B0D', disc: '#F4EFE6', spindle: '#F04422', spindleFg: '#F4EFE6', peak: '#F04422', sleeveText: '#F4EFE6', fg: '#0B0B0D', muted: 'rgba(11,11,13,0.58)', hairline: 'rgba(11,11,13,0.12)' },
 ];
 
-function VinylCard({ data, themeIndex }: SummaryCardProps) {
+function VinylCard({ data, avatar, themeIndex }: SummaryCardProps) {
   const t = THEMES[themeIndex] ?? THEMES[0];
   const hasActivity = data.totalCommits > 0;
   const totalMonthly = data.monthly.reduce((s, n) => s + n, 0);
@@ -22,11 +22,11 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
 
   const tracks: [string, string][] = [
     ['Longest streak', `${data.longestStreak} ${data.longestStreak === 1 ? 'day' : 'days'}`],
-    ['Best month', hasActivity ? data.bestMonth.name : '—'],
-    ['Best day', hasActivity ? data.bestDay.name : '—'],
+    ['Peak month', hasActivity ? data.bestMonth.name : '—'],
+    ['Best day', hasActivity ? `${data.bestDay.name}s` : '—'],
     data.stars > 0
       ? ['Stars earned', formatCompact(data.stars)]
-      : ['Active days', String(data.activeDays)],
+      : ['Active days', `${data.activeDays} days`],
     data.languages.length > 0
       ? [data.languages[0].name, `${data.languages[0].percent}%`]
       : ['Daily average', `${data.commitsPerDay}/day`],
@@ -37,9 +37,10 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
       style={{
         width: 342,
         height: 608,
-        padding: '16px 16px 16px',
+        padding: '15px 15px 16px',
         borderRadius: 24,
         backgroundColor: t.card,
+        border: `1px solid ${t.border}`,
         color: t.fg,
         display: 'flex',
         flexDirection: 'column',
@@ -47,11 +48,11 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         overflow: 'hidden',
       }}
     >
-      {/* Sleeve Art */}
+      {/* Square Record Sleeve Art */}
       <div
         style={{
           width: 310,
-          height: 276,
+          height: 274,
           borderRadius: 16,
           backgroundColor: t.sleeve,
           color: t.sleeveText,
@@ -63,19 +64,30 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         <div
           style={{
             position: 'absolute',
-            left: 16,
-            right: 16,
-            top: 14,
+            left: 15,
+            right: 15,
+            top: 13,
             display: 'flex',
             justifyContent: 'space-between',
+            alignItems: 'center',
             fontFamily: 'var(--font-mono)',
             fontSize: 10,
             fontWeight: 700,
-            letterSpacing: '0.08em',
+            letterSpacing: '0.1em',
           }}
         >
           <span>{data.year}</span>
-          <span>{data.rank.toUpperCase()}</span>
+          <span
+            style={{
+              padding: '2px 8px',
+              borderRadius: 99,
+              backgroundColor: t.sleeveText,
+              color: t.sleeve,
+              fontSize: 9.5,
+            }}
+          >
+            {data.rank}
+          </span>
         </div>
 
         {/* Circular 12-Month Stacked Disc */}
@@ -110,9 +122,9 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         <div
           style={{
             position: 'absolute',
-            left: 16,
-            right: 16,
-            bottom: 12,
+            left: 15,
+            right: 15,
+            bottom: 11,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-end',
@@ -123,7 +135,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
             max={44}
             min={20}
             width={196}
-            lineHeight={0.9}
+            lineHeight={0.88}
             className="chroma-display tabular"
           />
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, fontWeight: 700 }}>
@@ -132,22 +144,63 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         </div>
       </div>
 
-      {/* Handle Row */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '0 4px' }}>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <AutoFit
-            text={`@${data.username}`}
-            max={20}
-            min={11}
-            width={250}
-            lineHeight={1.1}
-            className="chroma-display"
-          />
+      {/* Artist / Handle + Power Level Row */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '0 2px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 10,
+              overflow: 'hidden',
+              backgroundColor: t.sleeve,
+              flexShrink: 0,
+            }}
+          >
+            {avatar ? (
+              <img
+                src={avatar}
+                alt=""
+                crossOrigin="anonymous"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
+            ) : (
+              <div
+                className="chroma-display"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 13,
+                  color: t.sleeveText,
+                }}
+              >
+                {data.initials}
+              </div>
+            )}
+          </div>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <AutoFit
+              text={`@${data.username}`}
+              max={16}
+              min={10}
+              width={162}
+              lineHeight={1.15}
+              className="chroma-body"
+              style={{ fontWeight: 800 }}
+            />
+            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 9.5, color: t.spindle, fontWeight: 700, marginTop: 2 }}>
+              {data.power.toUpperCase()}
+            </div>
+          </div>
         </div>
+
         <span
           style={{
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             borderRadius: 99,
             backgroundColor: t.sleeve,
             color: t.sleeveText,
@@ -155,7 +208,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 800,
           }}
         >
@@ -163,8 +216,8 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
         </span>
       </div>
 
-      {/* Clean Unboxed Tracklist */}
-      <div style={{ display: 'flex', flexDirection: 'column', padding: '0 4px' }}>
+      {/* Tracklist */}
+      <div style={{ display: 'flex', flexDirection: 'column', padding: '0 3px' }}>
         {tracks.map(([title, value], idx) => (
           <div
             key={title}
@@ -172,7 +225,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              height: 27,
+              height: 28,
               borderBottom: idx < tracks.length - 1 ? `1px solid ${t.hairline}` : 'none',
             }}
           >
@@ -192,18 +245,19 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
             >
               {title}
             </span>
-            <span className="tabular" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600 }}>
+            <span className="tabular" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700 }}>
               {value}
             </span>
           </div>
         ))}
       </div>
 
-      <div style={{ padding: '0 4px' }}>
+      {/* Heatmap */}
+      <div style={{ padding: '0 2px' }}>
         <Heatmap
           calendar={data.calendar}
-          color={t.card === '#F7F5F0' ? t.sleeve : t.sleeve}
-          width={302}
+          color={t.sleeve}
+          width={306}
           gap={1.5}
           radius={1.1}
         />
@@ -215,7 +269,7 @@ function VinylCard({ data, themeIndex }: SummaryCardProps) {
 export const vinylCard: SummaryCardDefinition = {
   id: 'vinyl',
   label: 'Vinyl',
-  edition: 'Vinyl Card',
+  edition: 'Vinyl LP',
   themes: THEMES.map(({ name, swatch }) => ({ name, swatch })),
   Card: VinylCard,
 };

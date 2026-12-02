@@ -202,7 +202,7 @@ export function SaveSheet({
           }}
         >
           <Download size={16} />
-          <span>{busy ? 'Rendering PNG...' : `Download ${format.label} PNG`}</span>
+          <span>{busy ? 'Saving...' : 'Save image'}</span>
         </button>
 
         <StarBanner />

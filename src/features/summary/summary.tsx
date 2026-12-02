@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Palette,
   RotateCcw,
   Share2,
   Star,
@@ -20,7 +19,6 @@ import type { ExportFormat } from '../../lib/types';
 import { useStage } from '../story/context';
 import { SUMMARY_CARDS } from './cards';
 import { CompareSheet } from './components/compare-sheet';
-import { CustomizeSheet } from './components/customize-sheet';
 import { ExportFrame } from './components/export-frame';
 import { SaveSheet } from './components/save-sheet';
 import { ShareSheet } from './components/share-sheet';
@@ -66,9 +64,7 @@ export function SummarySlide() {
     key: number;
   } | null>(null);
 
-  const [sheet, setSheet] = useState<
-    'customize' | 'save' | 'share' | 'compare' | null
-  >(null);
+  const [sheet, setSheet] = useState<'save' | 'share' | 'compare' | null>(null);
   const [format, setFormat] = useState<ExportFormat>(EXPORT_FORMATS[0]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; showStar?: boolean } | null>(null);
@@ -77,7 +73,7 @@ export function SummarySlide() {
   const count = SUMMARY_CARDS.length;
   const activeDef = SUMMARY_CARDS[cardIdx];
   const activeTheme = themes[cardIdx] ?? 0;
-  const activeSwatch = activeDef.themes[activeTheme]?.swatch ?? '#FAF8F4';
+  const activeThemeName = activeDef.themes[activeTheme]?.name ?? '';
 
   useEffect(() => {
     setSlidePaused(sheet !== null);
@@ -94,10 +90,10 @@ export function SummarySlide() {
   useGSAP(
     () => {
       gsap.from('.sum-el', {
-        y: 16,
+        y: 14,
         autoAlpha: 0,
-        duration: 0.45,
-        stagger: 0.06,
+        duration: 0.42,
+        stagger: 0.05,
         ease: MOTION.easeOut,
       });
     },
@@ -181,9 +177,9 @@ export function SummarySlide() {
     }
   };
 
-  // Generous card scale (~0.94) so the card is the true hero, not squashed
-  const cardScale = Math.min(0.95, (height - 178) / 608);
-  const scaledH = 608 * cardScale;
+  // Reserve clean room for top bar + visible card switcher + swatches + Save/Share dock
+  const cardScale = Math.min(0.82, Math.max(0.62, (height - 284) / 608));
+  const scaledH = Math.round(608 * cardScale);
   const CardComp = activeDef.Card;
 
   return (
@@ -192,14 +188,15 @@ export function SummarySlide() {
       style={{
         position: 'absolute',
         inset: 0,
-        padding: '28px 20px 22px',
+        padding: '28px 18px 20px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
+        gap: 10,
         overflow: 'hidden',
       }}
     >
-      {/* Clean Top Utility Header */}
+      {/* Top Utility Bar */}
       <div
         className="sum-el"
         data-no-nav="true"
@@ -314,7 +311,7 @@ export function SummarySlide() {
         </button>
       </div>
 
-      {/* Full-Prominence Focal Card Stage */}
+      {/* Prominent Swipeable Card Stage */}
       <div
         className="sum-el"
         data-no-nav="true"
@@ -347,8 +344,8 @@ export function SummarySlide() {
             transformOrigin: 'center center',
             position: 'relative',
             flexShrink: 0,
-            boxShadow: '0 22px 54px rgba(0, 0, 0, 0.38)',
-            borderRadius: 18,
+            boxShadow: '0 20px 48px rgba(0, 0, 0, 0.45)',
+            borderRadius: 24,
           }}
         >
           <CardComp
@@ -377,136 +374,223 @@ export function SummarySlide() {
 
         <button
           type="button"
-          aria-label="Previous card style"
+          aria-label="Previous card design"
           onClick={() => selectCard(cardIdx - 1)}
           style={{
             position: 'absolute',
-            left: -4,
+            left: 0,
             top: '50%',
             transform: 'translateY(-50%)',
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             borderRadius: 99,
-            border: '1px solid rgba(250, 248, 244, 0.22)',
-            backgroundColor: 'rgba(15, 15, 16, 0.72)',
+            border: '1px solid rgba(250, 248, 244, 0.24)',
+            backgroundColor: 'rgba(18, 20, 26, 0.85)',
             color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <ChevronLeft size={15} />
+          <ChevronLeft size={16} />
         </button>
 
         <button
           type="button"
-          aria-label="Next card style"
+          aria-label="Next card design"
           onClick={() => selectCard(cardIdx + 1)}
           style={{
             position: 'absolute',
-            right: -4,
+            right: 0,
             top: '50%',
             transform: 'translateY(-50%)',
-            width: 30,
-            height: 30,
+            width: 32,
+            height: 32,
             borderRadius: 99,
-            border: '1px solid rgba(250, 248, 244, 0.22)',
-            backgroundColor: 'rgba(15, 15, 16, 0.72)',
+            border: '1px solid rgba(250, 248, 244, 0.24)',
+            backgroundColor: 'rgba(18, 20, 26, 0.85)',
             color: '#FAF8F4',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <ChevronRight size={15} />
+          <ChevronRight size={16} />
         </button>
       </div>
 
-      {/* Single Uncluttered 3-Action Floating Dock */}
+      {/* Directly Visible Card Design + Color Controls */}
       <div
         className="sum-el"
         data-no-nav="true"
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr 1fr',
-          gap: 8,
-          padding: 6,
-          borderRadius: 16,
-          backgroundColor: 'rgba(250, 248, 244, 0.08)',
-          border: '1px solid rgba(250, 248, 244, 0.14)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
         }}
       >
-        <button
-          type="button"
-          onClick={() => setSheet('customize')}
+        {/* 5 Card Design Tabs */}
+        <div
+          role="tablist"
+          aria-label="Card designs"
           style={{
-            height: 44,
-            borderRadius: 11,
-            border: 'none',
-            backgroundColor: 'transparent',
-            color: '#FAF8F4',
-            fontWeight: 600,
-            fontSize: 13.5,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 7,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(5, 1fr)',
+            gap: 4,
+            padding: 4,
+            borderRadius: 12,
+            backgroundColor: 'rgba(250, 248, 244, 0.08)',
+            border: '1px solid rgba(250, 248, 244, 0.12)',
           }}
         >
-          <span
+          {SUMMARY_CARDS.map((def, idx) => {
+            const active = idx === cardIdx;
+            return (
+              <button
+                key={def.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => selectCard(idx)}
+                style={{
+                  height: 30,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: active ? '#F7F5F0' : 'transparent',
+                  color: active ? '#0B0C0F' : 'rgba(247, 245, 240, 0.72)',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  transition: 'background-color 140ms ease, color 140ms ease',
+                }}
+              >
+                {def.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Color Swatches Row */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '2px 4px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: 10,
+                letterSpacing: '0.08em',
+                color: 'rgba(247, 245, 240, 0.5)',
+              }}
+            >
+              COLOR
+            </span>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                color: '#F7F5F0',
+              }}
+            >
+              {activeThemeName}
+            </span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Card colors"
+            style={{ display: 'flex', alignItems: 'center', gap: 10 }}
+          >
+            {activeDef.themes.map((t, idx) => {
+              const active = idx === activeTheme;
+              return (
+                <button
+                  key={t.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-label={`${t.name} theme`}
+                  onClick={(e) => selectTheme(idx, e.currentTarget)}
+                  style={{
+                    position: 'relative',
+                    width: 24,
+                    height: 24,
+                    borderRadius: 99,
+                    backgroundColor: t.swatch,
+                    border: '1.5px solid rgba(247, 245, 240, 0.35)',
+                    padding: 0,
+                  }}
+                >
+                  {active && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        inset: -4,
+                        borderRadius: 99,
+                        border: '2px solid #D6FF38',
+                      }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Clean 2-Button Primary Action Dock */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 8,
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setSheet('save')}
             style={{
-              width: 12,
-              height: 12,
-              borderRadius: 99,
-              backgroundColor: activeSwatch,
-              border: '1.5px solid rgba(250,248,244,0.7)',
+              height: 46,
+              borderRadius: 13,
+              border: '1px solid rgba(247, 245, 240, 0.2)',
+              backgroundColor: 'rgba(247, 245, 240, 0.1)',
+              color: '#F7F5F0',
+              fontWeight: 700,
+              fontSize: 14,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
             }}
-          />
-          <Palette size={14} style={{ display: 'none' }} />
-          <span>Style</span>
-        </button>
+          >
+            <Download size={15} />
+            <span>Save</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setSheet('save')}
-          style={{
-            height: 44,
-            borderRadius: 11,
-            border: 'none',
-            backgroundColor: 'rgba(250, 248, 244, 0.12)',
-            color: '#FAF8F4',
-            fontWeight: 600,
-            fontSize: 13.5,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
-        >
-          <Download size={14} />
-          <span>Save</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSheet('share')}
-          style={{
-            height: 44,
-            borderRadius: 11,
-            border: 'none',
-            backgroundColor: '#FAF8F4',
-            color: '#16231D',
-            fontWeight: 700,
-            fontSize: 13.5,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
-        >
-          <Share2 size={14} />
-          <span>Share</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setSheet('share')}
+            style={{
+              height: 46,
+              borderRadius: 13,
+              border: 'none',
+              backgroundColor: '#F7F5F0',
+              color: '#0B0C0F',
+              fontWeight: 800,
+              fontSize: 14,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 7,
+            }}
+          >
+            <Share2 size={15} />
+            <span>Share</span>
+          </button>
+        </div>
       </div>
 
       {/* Off-Screen Stage for PNG Export */}
@@ -531,17 +615,6 @@ export function SummarySlide() {
           />
         </div>
       </div>
-
-      {sheet === 'customize' && (
-        <CustomizeSheet
-          cards={SUMMARY_CARDS}
-          activeCardIdx={cardIdx}
-          activeThemeIdx={activeTheme}
-          onSelectCard={selectCard}
-          onSelectTheme={selectTheme}
-          onClose={() => setSheet(null)}
-        />
-      )}
 
       {sheet === 'compare' && previous && (
         <CompareSheet

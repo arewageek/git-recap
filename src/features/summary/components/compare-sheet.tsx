@@ -116,7 +116,7 @@ export function CompareSheet({ current, previous, onClose }: CompareSheetProps) 
                 marginTop: 5,
               }}
             >
-              {previous.year} → {current.year} · YEAR-OVER-YEAR LEDGER
+              {previous.year} vs {current.year}
             </div>
           </div>
 

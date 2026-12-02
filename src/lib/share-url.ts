@@ -83,7 +83,7 @@ export function buildShareUrl({
     params.set('s', slide);
   }
   if (vibe !== 'chroma') params.set('vibe', vibe);
-  if (card && card !== 'chroma') params.set('card', card);
+  if (card && card !== 'bold') params.set('card', card);
   if (cardTheme > 0) params.set('theme', String(cardTheme));
 
   return `${origin}/?${params.toString()}`;
@@ -96,7 +96,7 @@ export function writeRouteState(state: RecapRouteState): void {
     params.set('s', state.slide);
   }
   if (state.theme !== 'chroma') params.set('vibe', state.theme);
-  if (state.user && state.card && state.card !== 'chroma') {
+  if (state.user && state.card && state.card !== 'bold') {
     params.set('card', state.card);
   }
   if (state.user && state.cardTheme > 0) {
