@@ -22,7 +22,7 @@ export async function fetchLiveRecap(
 
   let res: Response;
   try {
-    res = await fetch(url, { signal });
+    res = await fetch(url, { signal, cache: 'no-store' });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     throw new Error("Couldn't reach the recap server. Make sure ../chart is running.");

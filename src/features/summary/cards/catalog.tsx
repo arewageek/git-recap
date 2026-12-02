@@ -467,7 +467,7 @@ function CatalogCard({ data, avatar, themeIndex }: SummaryCardProps) {
 
         {langs.length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }}>
-            {langs.slice(0, 4).map((lang, idx) => (
+            {langs.slice(0, 5).map((lang, idx) => (
               <div
                 key={lang.name}
                 style={{

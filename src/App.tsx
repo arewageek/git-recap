@@ -89,6 +89,7 @@ export default function App() {
   const handleLaunch = useCallback(
     (username: string, jumpTo?: StoryId) => {
       primeAudio();
+      setLiveData(null);
       setFetchError(null);
       setIsSharedEntry(false);
       setCardId(null);
@@ -107,6 +108,7 @@ export default function App() {
   );
 
   const handleExit = useCallback(() => {
+    setLiveData(null);
     setFetchError(null);
     setIsSharedEntry(false);
     setActiveUser(null);
