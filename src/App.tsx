@@ -7,37 +7,8 @@ import { StoryEngine } from './features/story/engine';
 import { buildStorySlides } from './features/story/slides';
 import { fetchLiveRecap } from './lib/api';
 import { deriveWrappedStats } from './lib/derive';
+import { readRouteState, writeRouteState } from './lib/share-url';
 import type { AppTheme, StoryId, WrappedStats } from './lib/types';
-
-function readInitialQuery(): {
-  user: string | null;
-  slide: StoryId | null;
-  theme: AppTheme;
-} {
-  const params = new URLSearchParams(window.location.search);
-  const rawUser = params.get('u')?.trim() || null;
-  const rawSlide = (params.get('s')?.trim() as StoryId | null) || null;
-  const rawVibe = params.get('vibe')?.trim();
-  return {
-    user: rawUser,
-    slide: rawSlide,
-    theme: rawVibe === 'zen' ? 'zen' : 'chroma',
-  };
-}
-
-function writeQuery(
-  user: string | null,
-  slide: StoryId | null,
-  theme: AppTheme,
-): void {
-  const params = new URLSearchParams();
-  if (user) params.set('u', user);
-  if (user && slide && slide !== 'loading') params.set('s', slide);
-  if (theme !== 'chroma') params.set('vibe', theme);
-  const qs = params.toString();
-  const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-  window.history.replaceState(null, '', nextUrl);
-}
 
 interface LoadedData {
   key: string;
@@ -46,10 +17,15 @@ interface LoadedData {
 }
 
 export default function App() {
-  const initial = useMemo(() => readInitialQuery(), []);
+  const initial = useMemo(() => readRouteState(), []);
   const [activeUser, setActiveUser] = useState<string | null>(initial.user);
-  const [startSlide, setStartSlide] = useState<StoryId | null>(initial.slide);
+  const [startSlide, setStartSlide] = useState<StoryId | null>(
+    initial.user ? (initial.slide ?? 'year') : initial.slide,
+  );
   const [theme, setTheme] = useState<AppTheme>(initial.theme);
+  const [cardId, setCardId] = useState<string | null>(initial.card);
+  const [cardTheme, setCardTheme] = useState<number>(initial.cardTheme);
+  const [isSharedEntry, setIsSharedEntry] = useState<boolean>(Boolean(initial.user));
   const [liveData, setLiveData] = useState<LoadedData | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -83,7 +59,14 @@ export default function App() {
         setFetchError(message);
         setActiveUser(null);
         setStartSlide(null);
-        writeQuery(null, null, theme);
+        setIsSharedEntry(false);
+        writeRouteState({
+          user: null,
+          slide: null,
+          theme,
+          card: null,
+          cardTheme: 0,
+        });
       });
 
     return () => {
@@ -104,23 +87,64 @@ export default function App() {
   const handleLaunch = useCallback(
     (username: string, jumpTo?: StoryId) => {
       setFetchError(null);
-      setStartSlide(jumpTo ?? null);
+      setIsSharedEntry(false);
+      setCardId(null);
+      setCardTheme(0);
+      setStartSlide(jumpTo ?? 'year');
       setActiveUser(username);
-      writeQuery(username, jumpTo ?? null, theme);
+      writeRouteState({
+        user: username,
+        slide: jumpTo ?? null,
+        theme,
+        card: null,
+        cardTheme: 0,
+      });
     },
     [theme],
   );
 
   const handleExit = useCallback(() => {
     setFetchError(null);
+    setIsSharedEntry(false);
     setActiveUser(null);
     setStartSlide(null);
-    writeQuery(null, null, theme);
+    setCardId(null);
+    setCardTheme(0);
+    writeRouteState({
+      user: null,
+      slide: null,
+      theme,
+      card: null,
+      cardTheme: 0,
+    });
   }, [theme]);
 
   const handleStoryChange = useCallback(
     (id: StoryId) => {
-      if (activeUser) writeQuery(activeUser, id, theme);
+      if (!activeUser) return;
+      writeRouteState({
+        user: activeUser,
+        slide: id,
+        theme,
+        card: cardId,
+        cardTheme,
+      });
+    },
+    [activeUser, theme, cardId, cardTheme],
+  );
+
+  const handleCardStyleChange = useCallback(
+    (nextCardId: string, nextCardTheme: number) => {
+      setCardId(nextCardId);
+      setCardTheme(nextCardTheme);
+      if (!activeUser) return;
+      writeRouteState({
+        user: activeUser,
+        slide: 'summary',
+        theme,
+        card: nextCardId,
+        cardTheme: nextCardTheme,
+      });
     },
     [activeUser, theme],
   );
@@ -128,9 +152,15 @@ export default function App() {
   const handleThemeChange = useCallback(
     (nextTheme: AppTheme) => {
       setTheme(nextTheme);
-      writeQuery(activeUser, null, nextTheme);
+      writeRouteState({
+        user: activeUser,
+        slide: null,
+        theme: nextTheme,
+        card: cardId,
+        cardTheme,
+      });
     },
-    [activeUser],
+    [activeUser, cardId, cardTheme],
   );
 
   if (activeUser && (!currentStats || !slides)) {
@@ -216,10 +246,15 @@ export default function App() {
         key={`${activeUser}:${theme}`}
         slides={slides}
         initialSlideId={startSlide}
+        appTheme={theme}
+        initialCardId={cardId}
+        initialCardTheme={cardTheme}
+        isSharedEntry={isSharedEntry}
         darkDesk={theme === 'chroma'}
         data={currentStats}
         previous={previousStats}
         onStoryChange={handleStoryChange}
+        onCardStyleChange={handleCardStyleChange}
         onExit={handleExit}
       />
     );

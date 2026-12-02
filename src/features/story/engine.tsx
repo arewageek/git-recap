@@ -6,14 +6,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ArrowLeft, ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Link2, Volume2, VolumeX, X } from 'lucide-react';
 import {
   computeMobileLayout,
   STAGE_W,
 } from '../../components/mobile-shell';
 import type { MobileLayout } from '../../components/mobile-shell';
+import { copyTextToClipboard } from '../../lib/export';
 import { gsap, MOTION, useGSAP } from '../../lib/gsap';
-import type { StoryId, WrappedStats } from '../../lib/types';
+import { buildShareUrl } from '../../lib/share-url';
+import type { AppTheme, StoryId, WrappedStats } from '../../lib/types';
 import { AmbientSynth, SOUND_TRACKS } from './audio';
 import { StageContext } from './context';
 import type { StorySlideConfig } from './context';
@@ -21,20 +23,30 @@ import type { StorySlideConfig } from './context';
 interface StoryEngineProps {
   slides: StorySlideConfig[];
   initialSlideId?: StoryId | null;
+  appTheme: AppTheme;
+  initialCardId?: string | null;
+  initialCardTheme?: number;
+  isSharedEntry?: boolean;
   darkDesk?: boolean;
   data: WrappedStats;
   previous: WrappedStats | null;
   onStoryChange?: (id: StoryId) => void;
+  onCardStyleChange?: (cardId: string, cardTheme: number) => void;
   onExit: () => void;
 }
 
 export function StoryEngine({
   slides,
   initialSlideId,
+  appTheme,
+  initialCardId = null,
+  initialCardTheme = 0,
+  isSharedEntry = false,
   darkDesk = false,
   data,
   previous,
   onStoryChange,
+  onCardStyleChange,
   onExit,
 }: StoryEngineProps) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -59,6 +71,7 @@ export function StoryEngine({
   const [manualPaused, setManualPaused] = useState(false);
   const [slidePaused, setSlidePaused] = useState(false);
   const [soundIdx, setSoundIdx] = useState(1);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [reduced, setReduced] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -317,6 +330,19 @@ export function StoryEngine({
     synthRef.current?.setTrack(SOUND_TRACKS[nextIdx].id);
   };
 
+  const handleCopyRecapLink = async () => {
+    const url = buildShareUrl({
+      username: data.username,
+      vibe: appTheme,
+      mode: 'story',
+    });
+    const ok = await copyTextToClipboard(url);
+    if (ok) {
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    }
+  };
+
   const barSlides = useMemo(() => slides.filter((s) => s.inBar), [slides]);
   const activeBarIdx = barSlides.findIndex((s) => s.id === current.id);
   const canGoBack = index > 0 && slides[index - 1].inBar;
@@ -328,6 +354,10 @@ export function StoryEngine({
       paused: isPaused,
       reduced,
       storyId: current.id,
+      appTheme,
+      initialCardId,
+      initialCardTheme,
+      isSharedEntry,
       bg: current.bg,
       ink: current.ink,
       accent: current.accent,
@@ -336,6 +366,7 @@ export function StoryEngine({
       back,
       goTo,
       setSlidePaused,
+      onCardStyleChange,
       data,
       previous,
       replay,
@@ -346,10 +377,15 @@ export function StoryEngine({
       isPaused,
       reduced,
       current,
+      appTheme,
+      initialCardId,
+      initialCardTheme,
+      isSharedEntry,
       nextSlide,
       next,
       back,
       goTo,
+      onCardStyleChange,
       data,
       previous,
       replay,
@@ -608,6 +644,32 @@ export function StoryEngine({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <button
+                        type="button"
+                        data-no-nav="true"
+                        onClick={handleCopyRecapLink}
+                        aria-label="Copy recap link"
+                        title="Copy recap link"
+                        style={{
+                          height: 28,
+                          padding: linkCopied ? '0 9px' : '0 8px',
+                          borderRadius: 99,
+                          border: `1px solid ${current.dark ? 'rgba(250,248,244,0.22)' : 'rgba(22,35,29,0.16)'}`,
+                          background: current.dark
+                            ? 'rgba(250,248,244,0.06)'
+                            : 'rgba(255,255,255,0.65)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 4,
+                          fontSize: 10.5,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {linkCopied ? <Check size={11} /> : <Link2 size={11} />}
+                        {linkCopied && <span>Copied</span>}
+                      </button>
+
                       <button
                         type="button"
                         data-no-nav="true"

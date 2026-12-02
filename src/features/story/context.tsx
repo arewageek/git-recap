@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { StoryId, WrappedStats } from '../../lib/types';
+import type { AppTheme, StoryId, WrappedStats } from '../../lib/types';
 
 export interface StorySlideConfig {
   id: StoryId;
@@ -20,6 +20,10 @@ export interface StageContextValue {
   paused: boolean;
   reduced: boolean;
   storyId: StoryId;
+  appTheme: AppTheme;
+  initialCardId: string | null;
+  initialCardTheme: number;
+  isSharedEntry: boolean;
   bg: string;
   ink: string;
   accent: string;
@@ -28,6 +32,7 @@ export interface StageContextValue {
   back: () => void;
   goTo: (id: StoryId) => void;
   setSlidePaused: (paused: boolean) => void;
+  onCardStyleChange?: (cardId: string, cardTheme: number) => void;
   data: WrappedStats;
   previous: WrappedStats | null;
   replay: () => void;

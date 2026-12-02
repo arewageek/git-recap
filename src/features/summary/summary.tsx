@@ -26,8 +26,19 @@ import { SaveSheet } from './components/save-sheet';
 import { ShareSheet } from './components/share-sheet';
 
 export function SummarySlide() {
-  const { data, previous, height, replay, exitToLanding, setSlidePaused } =
-    useStage();
+  const {
+    data,
+    previous,
+    height,
+    appTheme,
+    initialCardId,
+    initialCardTheme,
+    isSharedEntry,
+    onCardStyleChange,
+    replay,
+    exitToLanding,
+    setSlidePaused,
+  } = useStage();
 
   const scopeRef = useRef<HTMLDivElement>(null);
   const activeCardRef = useRef<HTMLDivElement>(null);
@@ -35,9 +46,18 @@ export function SummarySlide() {
   const exportRef = useRef<HTMLDivElement>(null);
   const blobCacheRef = useRef<Map<string, Promise<Blob>>>(new Map());
 
-  const [cardIdx, setCardIdx] = useState(0);
+  const resolvedInitialCardIdx = Math.max(
+    0,
+    initialCardId ? SUMMARY_CARDS.findIndex((c) => c.id === initialCardId) : 0,
+  );
+
+  const [cardIdx, setCardIdx] = useState(resolvedInitialCardIdx);
   const [themes, setThemes] = useState<number[]>(() =>
-    SUMMARY_CARDS.map(() => 0),
+    SUMMARY_CARDS.map((card, idx) =>
+      idx === resolvedInitialCardIdx
+        ? Math.min(Math.max(0, initialCardTheme), card.themes.length - 1)
+        : 0,
+    ),
   );
   const [wipeState, setWipeState] = useState<{
     fromTheme: number;
@@ -106,8 +126,9 @@ export function SummarySlide() {
       const wrapped = ((nextIndex % count) + count) % count;
       setWipeState(null);
       setCardIdx(wrapped);
+      onCardStyleChange?.(SUMMARY_CARDS[wrapped].id, themes[wrapped] ?? 0);
     },
-    [count],
+    [count, onCardStyleChange, themes],
   );
 
   const selectTheme = (nextTheme: number, buttonEl: HTMLButtonElement) => {
@@ -127,6 +148,7 @@ export function SummarySlide() {
     }
 
     setThemes((prev) => prev.map((t, i) => (i === cardIdx ? nextTheme : t)));
+    onCardStyleChange?.(activeDef.id, nextTheme);
   };
 
   const cacheKey = `${format.id}:${activeDef.id}:${activeTheme}:${data.username}`;
@@ -288,7 +310,7 @@ export function SummarySlide() {
             padding: '4px 0',
           }}
         >
-          New user
+          {isSharedEntry ? 'Make yours →' : 'New user'}
         </button>
       </div>
 
@@ -546,6 +568,8 @@ export function SummarySlide() {
       {sheet === 'share' && (
         <ShareSheet
           data={data}
+          appTheme={appTheme}
+          cardId={activeDef.id}
           themeIndex={activeTheme}
           onClose={() => setSheet(null)}
         />
